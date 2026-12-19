@@ -1,0 +1,148 @@
+
+==============================================================================
+graph-service 真实 HTTP 冒烟测试 base_url=http://127.0.0.1:8003
+==============================================================================
+GET /health -> 200 {"status":"ok","neo4j":true,"backend":"neo4j","service":"graph-service","version":"1.0.0","neo4j_version":"2026.08.1","entity_label":"KbEntity","document_label":"KbDocument"}
+[PASS] health 200
+[PASS] health.status == ok  {'status': 'ok', 'neo4j': True, 'backend': 'neo4j', 'service': 'graph-service', 'version': '1.0.0', 'neo4j_version': '2026.08.1', 'entity_label': 'KbEntity', 'document_label': 'KbDocument'}
+[PASS] health.neo4j == true  {'status': 'ok', 'neo4j': True, 'backend': 'neo4j', 'service': 'graph-service', 'version': '1.0.0', 'neo4j_version': '2026.08.1', 'entity_label': 'KbEntity', 'document_label': 'KbDocument'}
+
+无 token POST /v1/retrieve -> 401 {"ok":false,"code":"UNAUTHORIZED","message":"内部 token 校验失败：请求头 X-Internal-Token 缺失或错误"}
+[PASS] 无 token 返回 401
+
+==============================================================================
+1) POST /v1/ingest 文档 A
+==============================================================================
+POST /v1/ingest -> 200
+{
+  "ok": true,
+  "nodes": 21,
+  "edges": 101,
+  "chunks": 3,
+  "units": 3,
+  "kb_id": 92001,
+  "doc_id": 92001,
+  "backend": "neo4j",
+  "sample_entities": [
+    "WMS",
+    "仓储",
+    "管理系统",
+    "规定",
+    "仓库",
+    "管理员",
+    "入库",
+    "订单",
+    "供应商",
+    "商品"
+  ],
+  "elapsed_ms": 1443.6
+}
+[PASS] ingest A 200
+[PASS] ingest A 返回 nodes/edges  nodes=21 edges=101
+
+==============================================================================
+2) POST /v1/ingest 文档 B
+==============================================================================
+POST /v1/ingest -> 200
+{
+  "ok": true,
+  "nodes": 15,
+  "edges": 37,
+  "chunks": 3,
+  "units": 3,
+  "kb_id": 92001,
+  "doc_id": 92002,
+  "backend": "neo4j",
+  "sample_entities": [
+    "库存",
+    "盘点",
+    "仓库",
+    "主管",
+    "差异",
+    "财务部门",
+    "冷库",
+    "温度",
+    "摄氏度",
+    "湿度"
+  ],
+  "elapsed_ms": 228.1
+}
+[PASS] ingest B 200
+
+==============================================================================
+3) GET /v1/graph/{kb_id}?user_id=37
+==============================================================================
+GET /v1/graph/92001 -> 200 nodes=34 edges=138
+nodes 示例： [{"id": "eeef91b88fa051460", "name": "商品", "category": "名词", "type": "n", "value": 4, "label": "商品"}, {"id": "ed1a3004608204de7", "name": "库存", "category": "名词", "type": "n", "value": 3, "label": "库存"}, {"id": "e78cbd2932cc6d990", "name": "盘点", "category": "名词", "type": "n", "value": 3, "label": "盘点"}]
+edges 示例： [{"source": "e259f7bce0eef4d02", "target": "eeef91b88fa051460", "label": "共现", "relation": "CO_OCCURS", "weight": 2}, {"source": "eeef91b88fa051460", "target": "ef3d6fcf682ed1f5a", "label": "共现", "relation": "CO_OCCURS", "weight": 2}, {"source": "e259f7bce0eef4d02", "target": "ef3d6fcf682ed1f5a", "label": "共现", "relation": "CO_OCCURS", "weight": 2}]
+[PASS] graph 200 且节点非空  nodes=34
+[PASS] graph 边非空  edges=138
+[PASS] graph 边端点都存在
+[PASS] graph 节点含 category/value
+用户隔离检查 user_id=38: nodes=0
+[PASS] 不同 user_id 看不到图
+
+==============================================================================
+4) POST /v1/retrieve 命中检索
+==============================================================================
+POST /v1/retrieve query='入库流程和质量检验有什么要求' -> 200
+matched: ["入库", "质量检验", "质量"]
+nodes=21 edges=80
+context:
+图谱命中实体：商品（名词，出现4次）、库存（名词，出现3次）、入库（名词，出现2次）、仓库（名词，出现2次）、数量（名词，出现2次）、质量检验（名词，出现1次）、质量（名词，出现1次）、WMS（英文，出现1次）、状态（名词，出现1次）、时需（名词，出现1次）
+实体关系：商品 与 入库 共现于《WMS入库管理制度.txt》（权重 2）；数量 与 入库 共现于《WMS入库管理制度.txt》（权重 2）；数量 与 商品 共现于《WMS入库管理制度.txt》（权重 2）；合格 与 质检员 共现于《WMS入库管理制度.txt》（权重 1）；数量 与 订单 共现于《WMS入库管理制度.txt》（权重 1）；订单 与 管理员 共现于《WMS入库管理制度.txt》（权重 1）；质量 与 订单 共现于《WMS入库管理制度.txt》（权重 1）；质量 与 管理员 共现于《WMS入库管理制度.txt》（权重 1）；质检员 与 质量检验 共现于《WMS入库管理制度.txt》（权重 1）；部门 与 质量检验 共现于《WMS入库管理制度.txt》（权重 1）；合格 与 质量检验 共现于《WMS入库管理制度.txt》（权重 1）；质量 与 规定 共现于《WMS入库管理制度.txt》（权重 1）
+文档线索：文档《WMS入库管理制度.txt》涉及实体：合格、订单、部门、管理系统、数量、库存、系统、质检员；文档《WMS盘点与温湿度制度.md》涉及实体：仓库、库存
+[PASS] retrieve 200
+[PASS] retrieve 命中实体  ['入库', '质量检验', '质量']
+[PASS] retrieve 1 跳子图非空
+[PASS] context 含共现描述
+[PASS] context 含文档名
+
+==============================================================================
+4.1) POST /v1/retrieve 未命中检索
+==============================================================================
+matched: [] context: 知识图谱中未找到与查询匹配的实体。
+[PASS] 未命中时返回空图并给中文提示
+
+==============================================================================
+5) DELETE /v1/doc/{doc_id} 删除文档 A
+==============================================================================
+DELETE -> 200 {
+  "ok": true,
+  "deleted": 121,
+  "doc_id": 92001,
+  "documents": 1,
+  "relationships": 101,
+  "entities": 19,
+  "backend": "neo4j"
+}
+[PASS] 删除文档 A 成功
+[PASS] 删除关系数等于文档 A 边数
+删除 A 后剩余节点数： 15 ，剩余实体示例： ['主管', '仓库', '冷库', '出库', '原则', '差异', '库存', '摄氏度', '温度', '温湿度', '湿度', '盘点']
+[PASS] 文档 A 独有实体已清理（质检员）  ['主管', '仓库', '冷库', '出库', '原则', '差异', '库存', '摄氏度', '温度', '温湿度', '湿度', '盘点', '记录', '记录仪', '财务部门']
+[PASS] 文档 B 实体保留（盘点）
+
+==============================================================================
+6) DELETE /v1/kb/{kb_id} 删除知识库
+==============================================================================
+DELETE -> 200 {
+  "ok": true,
+  "deleted": 53,
+  "kb_id": 92001,
+  "documents": 1,
+  "relationships": 37,
+  "entities": 15,
+  "backend": "neo4j"
+}
+[PASS] 删除知识库成功
+删除后 GET /v1/graph/92001 -> nodes=0 edges=0
+[PASS] 删除知识库后图为空
+
+GET /health -> 200 {"status":"ok","neo4j":true,"backend":"neo4j","service":"graph-service","version":"1.0.0","neo4j_version":"2026.08.1","entity_label":"KbEntity","document_label":"KbDocument"}
+[PASS] 收尾 health 200
+
+==============================================================================
+冒烟测试结果
+==============================================================================
+PASSED: 25  FAILED: 0
+全部通过 ✅

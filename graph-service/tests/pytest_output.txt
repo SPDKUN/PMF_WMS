@@ -1,0 +1,30 @@
+============================= test session starts =============================
+platform win32 -- Python 3.9.13, pytest-8.4.2, pluggy-1.6.0 -- <PROJECT_ROOT>\graph-service\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <PROJECT_ROOT>\graph-service
+plugins: anyio-4.12.1
+collecting ... collected 21 items
+
+tests/test_extractor.py::test_extract_entities_contains_wms_terms PASSED [  4%]
+tests/test_extractor.py::test_extract_entities_filters_stopwords_numbers_punctuation PASSED [  9%]
+tests/test_extractor.py::test_entity_id_is_stable_and_kb_scoped PASSED   [ 14%]
+tests/test_extractor.py::test_split_units PASSED                         [ 19%]
+tests/test_extractor.py::test_cooccurrence_within_sentence PASSED        [ 23%]
+tests/test_extractor.py::test_cooccurrence_weight_accumulates_across_sentences PASSED [ 28%]
+tests/test_extractor.py::test_query_terms_include_entities PASSED        [ 33%]
+tests/test_extractor.py::test_query_terms_filters_stopwords PASSED       [ 38%]
+tests/test_extractor.py::test_pos_label_mapping PASSED                   [ 42%]
+tests/test_graph_api.py::test_01_health PASSED                           [ 47%]
+tests/test_graph_api.py::test_02_auth_required PASSED                    [ 52%]
+tests/test_graph_api.py::test_03_ingest_document_a PASSED                [ 57%]
+tests/test_graph_api.py::test_04_graph_after_doc_a PASSED                [ 61%]
+tests/test_graph_api.py::test_05_retrieve PASSED                         [ 66%]
+tests/test_graph_api.py::test_06_retrieve_no_match PASSED                [ 71%]
+tests/test_graph_api.py::test_07_user_isolation PASSED                   [ 76%]
+tests/test_graph_api.py::test_08_ingest_document_b PASSED                [ 80%]
+tests/test_graph_api.py::test_09_delete_doc PASSED                       [ 85%]
+tests/test_graph_api.py::test_10_delete_kb PASSED                        [ 90%]
+tests/test_graph_api.py::test_11_bad_request PASSED                      [ 95%]
+tests/test_sqlite_fallback.py::test_sqlite_ingest_graph_retrieve_delete PASSED [100%]
+
+============================= 21 passed in 5.06s ==============================

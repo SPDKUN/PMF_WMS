@@ -1,0 +1,31 @@
+# Stage2 RAG/GraphRAG E2E report
+
+- time: 2026-11-26 23:25:32
+- summary: 26/26
+
+- [PASS] create kb | {'msg': '操作成功', 'code': 200, 'data': {'kbId': 15, 'userId': 37, 'name': 'WMS制度知识库', 'description': '阶段2 RAG/GraphRAG E2E', 'isSystem': 0, 'docCount': 0, 'createdAt': '2026-11-26T23:24:01', 'updatedAt': '2026-11-26T23:24:01'}}
+- [PASS] upload 入库管理制度.md | {'code': 200, 'status': 1, 'chunk': 2, 'graph': 1, 'msg': '操作成功'}
+- [PASS] upload 出库与盘点制度.txt | {'code': 200, 'status': 1, 'chunk': 1, 'graph': 1, 'msg': '操作成功'}
+- [PASS] upload 质量检验制度.md | {'code': 200, 'status': 1, 'chunk': 1, 'graph': 1, 'msg': '操作成功'}
+- [PASS] upload 温湿度管理制度.docx | {'code': 200, 'status': 1, 'chunk': 1, 'graph': 1, 'msg': '操作成功'}
+- [PASS] upload 仓储安全与应急制度.pdf | {'code': 200, 'status': 1, 'chunk': 1, 'graph': 1, 'msg': '操作成功'}
+- [PASS] upload 库位容量表.xlsx | {'code': 200, 'status': 1, 'chunk': 1, 'graph': 1, 'msg': '操作成功'}
+- [PASS] upload 供应商名录.csv | {'code': 200, 'status': 1, 'chunk': 1, 'graph': 1, 'msg': '操作成功'}
+- [PASS] doc list | {'n': 7}
+- [PASS] RAG temp answer | {'answer': '根据知识库资料，关于「冷冻库的温度要求是多少？」可以确认：\n[1] 预制菜WMS 温湿度管理制度 冷库温度要求为 -18℃ 及以下，允许波动 ±2℃。恒温库温度要求为 0℃ 至 4℃，相对湿度 60% 至 75%。\n[2] ## 2. 温控要求 冷冻原料和冷冻成品必须存放在冷冻库，冷冻库温度要求为 -18℃ 及以下，允许波动范围 ±2℃。恒温库温度要求为 0℃ 至 4℃。\n[3] 预制菜WMS 质量检验制度 1. 原辅料检验：每批次抽样不少于 3 个样本，检验项目包括感官、净含量、中心温度、包装完整性。冷冻原料中心温度不得高于 -15℃。\n\n以上内容摘自知识库原文，未使用大模型生成。来源：[1] 温湿度管理制度.docx（块 1）；[2] 入库管理制度.md（块 1）；[3] 质量检验制度.md（块 1）。', 'provider': 'local_http', 'citations': 3}
+- [PASS] RAG provider local_http | {'provider': 'local_http'}
+- [PASS] RAG nonconforming answer | {'answer': '根据资料，不合格品的处理方式包括：\n\n1. **退货**：退货是处理不合格品的一种方式，通常需要将不合格品隔离并挂红牌，24小时内填写不合格品处理单，处理方式包括退货、让步接收或报废。\n2. **让步接收**：如果不合格品可以接受，可以考虑让步接收，但需确保接收的不合格品符合质量标准。\n3. **报废**：对于无法接受的不合格品，必须由主管和质检员双人确认，系统记录报废原因和数量。\n\n这些处理方式旨在确保不合格品能够被正确处理，防止其流入生产流程，同时保护供应链的安全和稳定。'}
+- [PASS] GraphRAG chat | {'answer': '[1][2] 质检和入库之间是相互依存的关系。质检人员通过检查入库的原材料，确保其符合质量标准，从而保证入库的原材料能够满足后续加工的需求。入库完成后，质检人员需要对入库的原材料进行检验，以确保其符合质量要求。如果检测结果不符合要求，质检人员会根据检测结果填写不合格品处理单，将不合格的原材料退回给供应商，或者让步接收，或者报废。不合格品的处理不仅影响了原材料的质量，也影响了企业的生产效率和成本控制。因此，质检和入库之间存在着密切的联系和相互依赖的关系。', 'provider': 'local_http', 'nodes': 40, 'edges': 80}
+- [PASS] graph api | {'nodes': 144, 'edges': 554}
+- [PASS] download doc | {'status': 200, 'bytes': 1609, 'disposition': 'attachment; filename="=?UTF-8?Q?=E5=85=A5=E5=BA=93=E7=AE=A1=E7=90=86=E5=88=B6=E5=BA=A6.md?="; filename*=UTF-8\'\'%E5%85%A5%E5%BA%93%E7%AE%A1%E7%90%86%E5%88%B6%E5%BA%A6.md'}
+- [PASS] upload temp | {'doc': 62, 'graph': 1}
+- [PASS] temp query -22 | {'answer': '[1][2] 冷库应急温度上限为 -22℃。'}
+- [PASS] update temp | {'msg': '操作成功', 'data': {'docId': 62, 'kbId': 15, 'userId': 37, 'filename': '_temp制度.md', 'fileType': 'md', 'fileSize': 67, 'status': 1, 'chunkCount': 1, 'charCount': 26, 'graphStatus': 1, 'errorMsg': None, 'createdAt': '2026-11-26T23:25:16', 'updatedAt': '2026-11-26T23:25:24', 'downloadUrl': '/kb/documents/62/download'}}
+- [PASS] temp query -25 after update | {'answer': '[1][2] 冷库应急温度上限为 -25℃。'}
+- [PASS] delete temp doc | {'msg': '操作成功'}
+- [PASS] doc count after delete | {'n': 7}
+- [PASS] user38 isolated list | {'n': 0}
+- [PASS] user38 cannot chat kb | {'code': 1201, 'msg': '知识库不存在或无权访问'}
+- [PASS] user38 cannot download | {'code': 1202, 'msg': '文档不存在或无权访问'}
+- [PASS] delete kb | {'msg': '操作成功'}
+- [PASS] kb list empty after delete | {'n': 0}

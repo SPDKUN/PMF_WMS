@@ -1,0 +1,1193 @@
+{
+  "app": {
+    "description": "用 Dify 工作流展示 PMF_WMS 的核心业务逻辑：新增批次、入库、出库、质检、盘点、库存调整、次品、温湿度。",
+    "icon": "🧩",
+    "icon_background": "#E8F7F1",
+    "mode": "workflow",
+    "name": "WMS业务逻辑全景演示",
+    "use_icon_as_answer_icon": false
+  },
+  "dependencies": [],
+  "kind": "app",
+  "version": "0.3.1",
+  "workflow": {
+    "conversation_variables": [],
+    "environment_variables": [],
+    "features": {
+      "file_upload": {
+        "enabled": false
+      },
+      "opening_statement": "",
+      "retriever_resource": {
+        "enabled": false
+      },
+      "sensitive_word_avoidance": {
+        "enabled": false
+      },
+      "speech_to_text": {
+        "enabled": false
+      },
+      "suggested_questions": [],
+      "suggested_questions_after_answer": {
+        "enabled": false
+      },
+      "text_to_speech": {
+        "enabled": false
+      }
+    },
+    "graph": {
+      "edges": [
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "start",
+            "targetType": "if-else"
+          },
+          "id": "start_node-source-if_1",
+          "source": "start_node",
+          "sourceHandle": "source",
+          "target": "if_1",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "template-transform"
+          },
+          "id": "if_1-true-tpl_1",
+          "source": "if_1",
+          "sourceHandle": "true",
+          "target": "tpl_1",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "if-else"
+          },
+          "id": "if_1-false-if_2",
+          "source": "if_1",
+          "sourceHandle": "false",
+          "target": "if_2",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "template-transform"
+          },
+          "id": "if_2-true-tpl_2",
+          "source": "if_2",
+          "sourceHandle": "true",
+          "target": "tpl_2",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "if-else"
+          },
+          "id": "if_2-false-if_3",
+          "source": "if_2",
+          "sourceHandle": "false",
+          "target": "if_3",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "template-transform"
+          },
+          "id": "if_3-true-tpl_3",
+          "source": "if_3",
+          "sourceHandle": "true",
+          "target": "tpl_3",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "if-else"
+          },
+          "id": "if_3-false-if_4",
+          "source": "if_3",
+          "sourceHandle": "false",
+          "target": "if_4",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "template-transform"
+          },
+          "id": "if_4-true-tpl_4",
+          "source": "if_4",
+          "sourceHandle": "true",
+          "target": "tpl_4",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "if-else"
+          },
+          "id": "if_4-false-if_5",
+          "source": "if_4",
+          "sourceHandle": "false",
+          "target": "if_5",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "template-transform"
+          },
+          "id": "if_5-true-tpl_5",
+          "source": "if_5",
+          "sourceHandle": "true",
+          "target": "tpl_5",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "if-else"
+          },
+          "id": "if_5-false-if_6",
+          "source": "if_5",
+          "sourceHandle": "false",
+          "target": "if_6",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "template-transform"
+          },
+          "id": "if_6-true-tpl_6",
+          "source": "if_6",
+          "sourceHandle": "true",
+          "target": "tpl_6",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "if-else"
+          },
+          "id": "if_6-false-if_7",
+          "source": "if_6",
+          "sourceHandle": "false",
+          "target": "if_7",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "template-transform"
+          },
+          "id": "if_7-true-tpl_7",
+          "source": "if_7",
+          "sourceHandle": "true",
+          "target": "tpl_7",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "if-else"
+          },
+          "id": "if_7-false-if_8",
+          "source": "if_7",
+          "sourceHandle": "false",
+          "target": "if_8",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "template-transform"
+          },
+          "id": "if_8-true-tpl_8",
+          "source": "if_8",
+          "sourceHandle": "true",
+          "target": "tpl_8",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "if-else",
+            "targetType": "template-transform"
+          },
+          "id": "if_8-false-tpl_overview",
+          "source": "if_8",
+          "sourceHandle": "false",
+          "target": "tpl_overview",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "template-transform",
+            "targetType": "variable-aggregator"
+          },
+          "id": "tpl_1-source-agg_result",
+          "source": "tpl_1",
+          "sourceHandle": "source",
+          "target": "agg_result",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "template-transform",
+            "targetType": "variable-aggregator"
+          },
+          "id": "tpl_2-source-agg_result",
+          "source": "tpl_2",
+          "sourceHandle": "source",
+          "target": "agg_result",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "template-transform",
+            "targetType": "variable-aggregator"
+          },
+          "id": "tpl_3-source-agg_result",
+          "source": "tpl_3",
+          "sourceHandle": "source",
+          "target": "agg_result",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "template-transform",
+            "targetType": "variable-aggregator"
+          },
+          "id": "tpl_4-source-agg_result",
+          "source": "tpl_4",
+          "sourceHandle": "source",
+          "target": "agg_result",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "template-transform",
+            "targetType": "variable-aggregator"
+          },
+          "id": "tpl_5-source-agg_result",
+          "source": "tpl_5",
+          "sourceHandle": "source",
+          "target": "agg_result",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "template-transform",
+            "targetType": "variable-aggregator"
+          },
+          "id": "tpl_6-source-agg_result",
+          "source": "tpl_6",
+          "sourceHandle": "source",
+          "target": "agg_result",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "template-transform",
+            "targetType": "variable-aggregator"
+          },
+          "id": "tpl_7-source-agg_result",
+          "source": "tpl_7",
+          "sourceHandle": "source",
+          "target": "agg_result",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "template-transform",
+            "targetType": "variable-aggregator"
+          },
+          "id": "tpl_8-source-agg_result",
+          "source": "tpl_8",
+          "sourceHandle": "source",
+          "target": "agg_result",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "template-transform",
+            "targetType": "variable-aggregator"
+          },
+          "id": "tpl_overview-source-agg_result",
+          "source": "tpl_overview",
+          "sourceHandle": "source",
+          "target": "agg_result",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "variable-aggregator",
+            "targetType": "end"
+          },
+          "id": "agg_result-source-end_node",
+          "source": "agg_result",
+          "sourceHandle": "source",
+          "target": "end_node",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        }
+      ],
+      "nodes": [
+        {
+          "data": {
+            "desc": "选择要查看的 WMS 业务类型",
+            "selected": false,
+            "title": "开始｜选择业务场景",
+            "type": "start",
+            "variables": [
+              {
+                "label": "业务类型",
+                "max_length": 64,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "scenario"
+              }
+            ]
+          },
+          "height": 90,
+          "id": "start_node",
+          "position": {
+            "x": 60,
+            "y": 60
+          },
+          "positionAbsolute": {
+            "x": 60,
+            "y": 60
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "cases": [
+              {
+                "case_id": "true",
+                "conditions": [
+                  {
+                    "comparison_operator": "contains",
+                    "id": "983fb9dd-b43e-4f6a-9659-6d4363add22e",
+                    "value": "新增批次",
+                    "varType": "string",
+                    "variable_selector": [
+                      "start_node",
+                      "scenario"
+                    ]
+                  }
+                ],
+                "id": "true",
+                "logical_operator": "and"
+              }
+            ],
+            "desc": "根据输入判断是否为「新增批次」",
+            "selected": false,
+            "title": "判断 1｜新增批次",
+            "type": "if-else"
+          },
+          "height": 126,
+          "id": "if_1",
+          "position": {
+            "x": 360,
+            "y": 60
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 60
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "cases": [
+              {
+                "case_id": "true",
+                "conditions": [
+                  {
+                    "comparison_operator": "contains",
+                    "id": "f3a6aca4-0449-4b50-96b8-efa722080888",
+                    "value": "入库",
+                    "varType": "string",
+                    "variable_selector": [
+                      "start_node",
+                      "scenario"
+                    ]
+                  }
+                ],
+                "id": "true",
+                "logical_operator": "and"
+              }
+            ],
+            "desc": "根据输入判断是否为「入库」",
+            "selected": false,
+            "title": "判断 2｜入库",
+            "type": "if-else"
+          },
+          "height": 126,
+          "id": "if_2",
+          "position": {
+            "x": 360,
+            "y": 185
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 185
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "cases": [
+              {
+                "case_id": "true",
+                "conditions": [
+                  {
+                    "comparison_operator": "contains",
+                    "id": "a5b19438-93d8-48ef-9694-49e7bd1f5781",
+                    "value": "出库",
+                    "varType": "string",
+                    "variable_selector": [
+                      "start_node",
+                      "scenario"
+                    ]
+                  }
+                ],
+                "id": "true",
+                "logical_operator": "and"
+              }
+            ],
+            "desc": "根据输入判断是否为「出库」",
+            "selected": false,
+            "title": "判断 3｜出库",
+            "type": "if-else"
+          },
+          "height": 126,
+          "id": "if_3",
+          "position": {
+            "x": 360,
+            "y": 310
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 310
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "cases": [
+              {
+                "case_id": "true",
+                "conditions": [
+                  {
+                    "comparison_operator": "contains",
+                    "id": "bd57a9e8-ee18-4b55-ac5b-8e4992ac07ec",
+                    "value": "质检",
+                    "varType": "string",
+                    "variable_selector": [
+                      "start_node",
+                      "scenario"
+                    ]
+                  }
+                ],
+                "id": "true",
+                "logical_operator": "and"
+              }
+            ],
+            "desc": "根据输入判断是否为「质检」",
+            "selected": false,
+            "title": "判断 4｜质检",
+            "type": "if-else"
+          },
+          "height": 126,
+          "id": "if_4",
+          "position": {
+            "x": 360,
+            "y": 435
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 435
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "cases": [
+              {
+                "case_id": "true",
+                "conditions": [
+                  {
+                    "comparison_operator": "contains",
+                    "id": "f483b1fc-d571-40f2-a2c2-47dc8a9fd3ed",
+                    "value": "盘点",
+                    "varType": "string",
+                    "variable_selector": [
+                      "start_node",
+                      "scenario"
+                    ]
+                  }
+                ],
+                "id": "true",
+                "logical_operator": "and"
+              }
+            ],
+            "desc": "根据输入判断是否为「盘点」",
+            "selected": false,
+            "title": "判断 5｜盘点",
+            "type": "if-else"
+          },
+          "height": 126,
+          "id": "if_5",
+          "position": {
+            "x": 360,
+            "y": 560
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 560
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "cases": [
+              {
+                "case_id": "true",
+                "conditions": [
+                  {
+                    "comparison_operator": "contains",
+                    "id": "40259a05-e3e7-48c7-834a-45797485318d",
+                    "value": "库存调整",
+                    "varType": "string",
+                    "variable_selector": [
+                      "start_node",
+                      "scenario"
+                    ]
+                  }
+                ],
+                "id": "true",
+                "logical_operator": "and"
+              }
+            ],
+            "desc": "根据输入判断是否为「库存调整」",
+            "selected": false,
+            "title": "判断 6｜库存调整",
+            "type": "if-else"
+          },
+          "height": 126,
+          "id": "if_6",
+          "position": {
+            "x": 360,
+            "y": 685
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 685
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "cases": [
+              {
+                "case_id": "true",
+                "conditions": [
+                  {
+                    "comparison_operator": "contains",
+                    "id": "69bae952-71c6-415a-8ca5-36776e4d2e2b",
+                    "value": "处理次品",
+                    "varType": "string",
+                    "variable_selector": [
+                      "start_node",
+                      "scenario"
+                    ]
+                  }
+                ],
+                "id": "true",
+                "logical_operator": "and"
+              }
+            ],
+            "desc": "根据输入判断是否为「处理次品」",
+            "selected": false,
+            "title": "判断 7｜处理次品",
+            "type": "if-else"
+          },
+          "height": 126,
+          "id": "if_7",
+          "position": {
+            "x": 360,
+            "y": 810
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 810
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "cases": [
+              {
+                "case_id": "true",
+                "conditions": [
+                  {
+                    "comparison_operator": "contains",
+                    "id": "39c2b77d-4a7e-4e61-8b39-6a8f4b0e2d3e",
+                    "value": "温湿度",
+                    "varType": "string",
+                    "variable_selector": [
+                      "start_node",
+                      "scenario"
+                    ]
+                  }
+                ],
+                "id": "true",
+                "logical_operator": "and"
+              }
+            ],
+            "desc": "根据输入判断是否为「温湿度」",
+            "selected": false,
+            "title": "判断 8｜温湿度",
+            "type": "if-else"
+          },
+          "height": 126,
+          "id": "if_8",
+          "position": {
+            "x": 360,
+            "y": 935
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 935
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "业务规则与操作步骤",
+            "selected": false,
+            "template": "业务类型：新增批次\n\n1. 选择货物；\n2. 录入生产日期、到期日期、初始入库数量；\n3. 系统生成唯一批次号（B+日期+流水号）；\n4. 写入批次表，状态默认「待检」；\n5. 写操作日志。\n注意：新批次必须质检合格后才能转为正常库存。",
+            "title": "01｜新增批次",
+            "type": "template-transform",
+            "variables": []
+          },
+          "height": 80,
+          "id": "tpl_1",
+          "position": {
+            "x": 760,
+            "y": 60
+          },
+          "positionAbsolute": {
+            "x": 760,
+            "y": 60
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "业务规则与操作步骤",
+            "selected": false,
+            "template": "业务类型：入库\n\n1. 选择「待入库且没有入库任务」的批次；\n2. 选择入库类型、操作人、优先级、截止时间、备注；\n3. 生成入库单号 I+日期+流水号，单据状态「草稿」；\n4. 生成入库单头、入库单明细、工作任务；\n5. 仓库员工按批次数量勾选库位，数量必须刚好分配完；\n6. 确认入库：更新货物、仓库、库区、库位、库存明细；\n7. 退回请求：删除对应单据和工作任务，写退回日志。",
+            "title": "02｜入库",
+            "type": "template-transform",
+            "variables": []
+          },
+          "height": 80,
+          "id": "tpl_2",
+          "position": {
+            "x": 760,
+            "y": 185
+          },
+          "positionAbsolute": {
+            "x": 760,
+            "y": 185
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "业务规则与操作步骤",
+            "selected": false,
+            "template": "业务类型：出库\n\n1. 选择货物，系统显示剩余数量；\n2. 按到期日期先进先出，选择批次、库位和出库数量；\n3. 选择负责人、优先级、截止时间；\n4. 生成出库单 O+日期+流水号，锁定库位和库存；\n5. 完成出库：扣减库存、释放锁、写操作日志；\n6. 出库数量不能超过可用库存。",
+            "title": "03｜出库",
+            "type": "template-transform",
+            "variables": []
+          },
+          "height": 80,
+          "id": "tpl_3",
+          "position": {
+            "x": 760,
+            "y": 310
+          },
+          "positionAbsolute": {
+            "x": 760,
+            "y": 310
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "业务规则与操作步骤",
+            "selected": false,
+            "template": "业务类型：质检\n\n1. 选择批次、质检类型、质检员、优先级和截止时间；\n2. 生成质检任务；\n3. 质检合格：批次状态「待检」→「正常」；\n4. 质检不合格：批次状态改为「报废」，库存状态改为「待报废」；\n5. 写质检结果和操作日志。",
+            "title": "04｜质检",
+            "type": "template-transform",
+            "variables": []
+          },
+          "height": 80,
+          "id": "tpl_4",
+          "position": {
+            "x": 760,
+            "y": 435
+          },
+          "positionAbsolute": {
+            "x": 760,
+            "y": 435
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "业务规则与操作步骤",
+            "selected": false,
+            "template": "业务类型：盘点\n\n1. 选择盘点类型和范围（仓库 / 货物 / 批次）；\n2. 生成盘点任务，锁定相关库位或库存；\n3. 录入实际数量，计算差异；\n4. 差异超过 1% 时启动复盘；\n5. 主管审批后调整库存，写操作日志。",
+            "title": "05｜盘点",
+            "type": "template-transform",
+            "variables": []
+          },
+          "height": 80,
+          "id": "tpl_5",
+          "position": {
+            "x": 760,
+            "y": 560
+          },
+          "positionAbsolute": {
+            "x": 760,
+            "y": 560
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "业务规则与操作步骤",
+            "selected": false,
+            "template": "业务类型：库存调整\n\n1. 选择源仓库、货物 / 批次和调整数量；\n2. 选择目标仓库和空库位，可自动分配；\n3. 锁定源库存，生成调整任务；\n4. 完成调整：源库存扣减、目标库位增加、写日志；\n5. 数量不足或目标库位不足时拒绝执行。",
+            "title": "06｜库存调整",
+            "type": "template-transform",
+            "variables": []
+          },
+          "height": 80,
+          "id": "tpl_6",
+          "position": {
+            "x": 760,
+            "y": 685
+          },
+          "positionAbsolute": {
+            "x": 760,
+            "y": 685
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "业务规则与操作步骤",
+            "selected": false,
+            "template": "业务类型：处理次品\n\n1. 选择批次或库存记录；\n2. 录入次品数量、原因；\n3. 锁定次品库存，生成次品处理任务；\n4. 处理方式：退货 / 让步接收 / 报废；\n5. 更新库存和批次状态，写操作日志。",
+            "title": "07｜处理次品",
+            "type": "template-transform",
+            "variables": []
+          },
+          "height": 80,
+          "id": "tpl_7",
+          "position": {
+            "x": 760,
+            "y": 810
+          },
+          "positionAbsolute": {
+            "x": 760,
+            "y": 810
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "业务规则与操作步骤",
+            "selected": false,
+            "template": "业务类型：温湿度\n\n1. 选择仓库，录入温度、湿度；\n2. 判断是否超限（例如冷库 -18℃ 及以下）；\n3. 保存温湿度记录；\n4. 超限自动报警并通知主管；\n5. 写操作日志，数据看板同步更新。",
+            "title": "08｜温湿度",
+            "type": "template-transform",
+            "variables": []
+          },
+          "height": 80,
+          "id": "tpl_8",
+          "position": {
+            "x": 760,
+            "y": 935
+          },
+          "positionAbsolute": {
+            "x": 760,
+            "y": 935
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "展示 WMS 业务全貌",
+            "selected": false,
+            "template": "业务全貌：WMS 标准业务闭环\n\n主流程：批次 → 入库 → 质检/库位锁定 → 库存 → 出库 / 盘点 / 调整 / 次品 / 温湿度 → 数据看板。\n\n关键约束：\n- 只有主管可以使用「我的管理」；\n- 主管 / 仓库管理员可以做新增批次、入库、出库、库存调整、盘点、质检、次品处理；\n- 质检员 / 温度质检员可以上传温湿度；\n- 停用账号不能登录；\n- 父任务可以拆成子任务，负责人只能看到自己的任务。\n\n辅助能力：AI 能力中心、RAG 知识问答、GraphRAG 关系问答、任务型 Agent。",
+            "title": "09｜业务全貌",
+            "type": "template-transform",
+            "variables": []
+          },
+          "height": 80,
+          "id": "tpl_overview",
+          "position": {
+            "x": 760,
+            "y": 1060
+          },
+          "positionAbsolute": {
+            "x": 760,
+            "y": 1060
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "advanced_settings": {
+              "group_enabled": true,
+              "groups": [
+                {
+                  "groupId": "1148044f-640a-4043-9441-d49d0450ff73",
+                  "group_name": "业务结果",
+                  "output_type": "string",
+                  "variables": [
+                    [
+                      "tpl_1",
+                      "output"
+                    ],
+                    [
+                      "tpl_2",
+                      "output"
+                    ],
+                    [
+                      "tpl_3",
+                      "output"
+                    ],
+                    [
+                      "tpl_4",
+                      "output"
+                    ],
+                    [
+                      "tpl_5",
+                      "output"
+                    ],
+                    [
+                      "tpl_6",
+                      "output"
+                    ],
+                    [
+                      "tpl_7",
+                      "output"
+                    ],
+                    [
+                      "tpl_8",
+                      "output"
+                    ],
+                    [
+                      "tpl_overview",
+                      "output"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "desc": "汇总命中的业务分支",
+            "output_type": "string",
+            "selected": false,
+            "title": "汇总业务结果",
+            "type": "variable-aggregator",
+            "variables": [
+              [
+                "tpl_1",
+                "output"
+              ],
+              [
+                "tpl_2",
+                "output"
+              ],
+              [
+                "tpl_3",
+                "output"
+              ],
+              [
+                "tpl_4",
+                "output"
+              ],
+              [
+                "tpl_5",
+                "output"
+              ],
+              [
+                "tpl_6",
+                "output"
+              ],
+              [
+                "tpl_7",
+                "output"
+              ],
+              [
+                "tpl_8",
+                "output"
+              ],
+              [
+                "tpl_overview",
+                "output"
+              ]
+            ]
+          },
+          "height": 120,
+          "id": "agg_result",
+          "position": {
+            "x": 1120,
+            "y": 560
+          },
+          "positionAbsolute": {
+            "x": 1120,
+            "y": 560
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "输出最终业务说明",
+            "outputs": [
+              {
+                "value_selector": [
+                  "agg_result",
+                  "业务结果",
+                  "output"
+                ],
+                "value_type": "string",
+                "variable": "answer"
+              }
+            ],
+            "selected": false,
+            "title": "输出业务说明",
+            "type": "end"
+          },
+          "height": 90,
+          "id": "end_node",
+          "position": {
+            "x": 1440,
+            "y": 560
+          },
+          "positionAbsolute": {
+            "x": 1440,
+            "y": 560
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        }
+      ],
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 0.6
+      }
+    }
+  }
+}

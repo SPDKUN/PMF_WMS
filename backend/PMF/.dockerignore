@@ -1,0 +1,27 @@
+# ==========================================================================
+# Docker 构建上下文忽略清单（backend/PMF）
+# 镜像内只需要 pom.xml + src，其余本地产物/IDE 文件/文档都不必发送给 Docker
+# ==========================================================================
+
+# 本地构建产物（target 里已有 ~80MB 的 jar，绝不能进上下文）
+target/
+logs/
+*.log
+build.log
+
+# IDE / 版本控制
+.idea/
+.vscode/
+.git/
+.gitignore
+.gitattributes
+
+# Maven Wrapper（镜像内用自带的 mvn，不需要 wrapper）
+.mvn/
+mvnw
+mvnw.cmd
+
+# 数据库脚本与文档（运行时用 deploy/mysql/init 初始化，不需要打进镜像）
+sql/
+*.md
+*.txt

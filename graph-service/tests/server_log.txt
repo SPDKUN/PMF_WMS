@@ -1,0 +1,53 @@
+INFO:     127.0.0.1:50641 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "POST /v1/retrieve HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58311 - "DELETE /v1/kb/92001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "POST /v1/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "POST /v1/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "GET /v1/graph/92001?user_id=37&limit=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "GET /v1/graph/92001?user_id=38 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "POST /v1/retrieve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "POST /v1/retrieve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "DELETE /v1/doc/92001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "GET /v1/graph/92001?user_id=37 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "DELETE /v1/kb/92001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "GET /v1/graph/92001?user_id=37 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58311 - "DELETE /v1/kb/92001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49401 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49401 - "DELETE /v1/kb/92101 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49401 - "POST /v1/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49401 - "POST /v1/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49401 - "GET /v1/graph/92101?user_id=37&limit=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49401 - "POST /v1/retrieve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49401 - "DELETE /v1/kb/92101 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49401 - "GET /v1/graph/92101?user_id=37 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49401 - "DELETE /v1/kb/92101 HTTP/1.1" 200 OK
+[stderr]
+INFO:     Started server process [29700]
+INFO:     Waiting for application startup.
+2026-11-21 15:17:54,013 INFO [graph-service] graph-service 启动：host=127.0.0.1 port=8003 backend=auto neo4j=bolt://127.0.0.1:7687 token=configured
+2026-11-21 15:17:54,083 WARNING [app.graph_store] 检测到共享 Neo4j 上存在其他模块的 (:Entity).name 唯一约束，为避免破坏其数据，本服务改用隔离标签 entity=KbEntity document=KbDocument（HTTP 契约不变；如需严格 :Entity 请独占 Neo4j 后设置 GRAPH_ENTITY_LABEL=Entity）
+2026-11-21 15:17:54,093 INFO [neo4j.notifications] Received notification from DBMS server: {severity: INFORMATION} {code: Neo.ClientNotification.Schema.IndexOrConstraintAlreadyExists} {category: SCHEMA} {title: `CREATE CONSTRAINT kbentity_entity_id_unique IF NOT EXISTS FOR (e:KbEntity) REQUIRE (e.entity_id) IS UNIQUE` has no effect.} {description: `CONSTRAINT kbentity_entity_id_unique FOR (e:KbEntity) REQUIRE (e.entity_id) IS UNIQUE` already exists.} {position: None} for query: 'CREATE CONSTRAINT kbentity_entity_id_unique IF NOT EXISTS FOR (e:KbEntity) REQUIRE e.entity_id IS UNIQUE'
+2026-11-21 15:17:54,102 INFO [neo4j.notifications] Received notification from DBMS server: {severity: INFORMATION} {code: Neo.ClientNotification.Schema.IndexOrConstraintAlreadyExists} {category: SCHEMA} {title: `CREATE CONSTRAINT kbdocument_doc_id_unique IF NOT EXISTS FOR (e:KbDocument) REQUIRE (e.doc_id) IS UNIQUE` has no effect.} {description: `CONSTRAINT kbdocument_doc_id_unique FOR (e:KbDocument) REQUIRE (e.doc_id) IS UNIQUE` already exists.} {position: None} for query: 'CREATE CONSTRAINT kbdocument_doc_id_unique IF NOT EXISTS FOR (d:KbDocument) REQUIRE d.doc_id IS UNIQUE'
+2026-11-21 15:17:54,115 INFO [neo4j.notifications] Received notification from DBMS server: {severity: INFORMATION} {code: Neo.ClientNotification.Schema.IndexOrConstraintAlreadyExists} {category: SCHEMA} {title: `CREATE RANGE INDEX kbentity_kb_user IF NOT EXISTS FOR (e:KbEntity) ON (e.kb_id, e.user_id)` has no effect.} {description: `RANGE INDEX kbentity_kb_user FOR (e:KbEntity) ON (e.kb_id, e.user_id)` already exists.} {position: None} for query: 'CREATE INDEX kbentity_kb_user IF NOT EXISTS FOR (e:KbEntity) ON (e.kb_id, e.user_id)'
+2026-11-21 15:17:54,127 INFO [neo4j.notifications] Received notification from DBMS server: {severity: INFORMATION} {code: Neo.ClientNotification.Schema.IndexOrConstraintAlreadyExists} {category: SCHEMA} {title: `CREATE RANGE INDEX kbdocument_kb IF NOT EXISTS FOR (e:KbDocument) ON (e.kb_id)` has no effect.} {description: `RANGE INDEX kbdocument_kb FOR (e:KbDocument) ON (e.kb_id)` already exists.} {position: None} for query: 'CREATE INDEX kbdocument_kb IF NOT EXISTS FOR (d:KbDocument) ON (d.kb_id)'
+2026-11-21 15:17:54,139 INFO [neo4j.notifications] Received notification from DBMS server: {severity: INFORMATION} {code: Neo.ClientNotification.Schema.IndexOrConstraintAlreadyExists} {category: SCHEMA} {title: `CREATE RANGE INDEX cooccurs_doc IF NOT EXISTS FOR ()-[e:CO_OCCURS]-() ON (e.doc_id)` has no effect.} {description: `RANGE INDEX cooccurs_doc FOR ()-[e:CO_OCCURS]-() ON (e.doc_id)` already exists.} {position: None} for query: 'CREATE INDEX cooccurs_doc IF NOT EXISTS FOR ()-[r:CO_OCCURS]-() ON (r.doc_id)'
+2026-11-21 15:17:54,139 INFO [app.graph_store] Neo4j 已连接：bolt://127.0.0.1:7687（版本 2026.08.1，auth=none）
+2026-11-21 15:17:54,139 INFO [graph-service] 图存储就绪：backend=neo4j
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8003 (Press CTRL+C to quit)
+2026-11-21 15:17:55,764 INFO [graph-service] delete_kb kb=92001 deleted=0 detail={'kb_id': 92001, 'documents': 0, 'relationships': 0, 'entities': 0, 'deleted': 0}
+2026-11-21 15:17:57,219 INFO [graph-service] ingest kb=92001 doc=92001 chunks=3 units=3 nodes=21 edges=101 1443.6ms
+2026-11-21 15:17:57,454 INFO [graph-service] ingest kb=92001 doc=92002 chunks=3 units=3 nodes=15 edges=37 228.1ms
+2026-11-21 15:17:57,599 INFO [graph-service] retrieve kb=92001 terms=40 matched=3 nodes=21 edges=80 63.5ms
+2026-11-21 15:17:57,616 INFO [graph-service] retrieve kb=92001 terms=25 matched=0 nodes=0 edges=0 9.0ms
+2026-11-21 15:17:58,019 INFO [graph-service] delete_doc doc=92001 deleted=121 detail={'doc_id': 92001, 'kb_id': 92001, 'documents': 1, 'relationships': 101, 'entities': 19, 'deleted': 121}
+2026-11-21 15:17:58,124 INFO [graph-service] delete_kb kb=92001 deleted=53 detail={'kb_id': 92001, 'documents': 1, 'relationships': 37, 'entities': 15, 'deleted': 53}
+2026-11-21 15:17:58,197 INFO [graph-service] delete_kb kb=92001 deleted=0 detail={'kb_id': 92001, 'documents': 0, 'relationships': 0, 'entities': 0, 'deleted': 0}
+2026-11-21 15:18:24,263 INFO [graph-service] delete_kb kb=92101 deleted=0 detail={'kb_id': 92101, 'documents': 0, 'relationships': 0, 'entities': 0, 'deleted': 0}
+2026-11-21 15:18:24,688 INFO [graph-service] ingest kb=92101 doc=92101 chunks=2 units=2 nodes=13 edges=42 85.0ms
+2026-11-21 15:18:24,789 INFO [graph-service] ingest kb=92101 doc=92102 chunks=2 units=2 nodes=13 edges=36 93.5ms
+2026-11-21 15:18:24,902 INFO [graph-service] retrieve kb=92101 terms=25 matched=2 nodes=13 edges=42 61.5ms
+2026-11-21 15:18:25,391 INFO [graph-service] delete_kb kb=92101 deleted=105 detail={'kb_id': 92101, 'documents': 2, 'relationships': 78, 'entities': 25, 'deleted': 105}
+2026-11-21 15:18:25,492 INFO [graph-service] delete_kb kb=92101 deleted=0 detail={'kb_id': 92101, 'documents': 0, 'relationships': 0, 'entities': 0, 'deleted': 0}

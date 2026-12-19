@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# 模型权重（体积大，用 download_models.py 下载）
+models/*.onnx
+models/*.part
+
+# 本地数据库与测试产物
+data/*.db
+data/*.db-wal
+data/*.db-shm
+tests/out/
+
+# 测试图片按需下载/生成（见 README）
+tests/assets/*.jpg
+tests/assets/*.png

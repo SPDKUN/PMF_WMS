@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neuedu.pmf.mapper.InventoryMapper">
+
+    <resultMap id="InventoryMap" type="com.neuedu.pmf.entity.Inventory">
+        <id column="inventory_id" property="inventory_id"/>
+        <result column="goods_id" property="goods_id"/>
+        <result column="batch_id" property="batch_id"/>
+        <result column="warehouse_id" property="warehouse_id"/>
+        <result column="zone_id" property="zone_id"/>
+        <result column="location_id" property="location_id"/>
+        <result column="quantity" property="quantity"/>
+        <result column="locked_quantity" property="locked_quantity"/>
+        <result column="inventory_status" property="inventory_status"/>
+    </resultMap>
+
+    <resultMap id="InventoryVOMap" type="com.neuedu.pmf.vo.InventoryVO">
+        <id column="inventory_id" property="inventory_id"/>
+        <result column="goods_id" property="goods_id"/>
+        <result column="goods_name" property="goods_name"/>
+        <result column="unit" property="unit"/>
+        <result column="batch_id" property="batch_id"/>
+        <result column="warehouse_id" property="warehouse_id"/>
+        <result column="zone_id" property="zone_id"/>
+        <result column="location_id" property="location_id"/>
+        <result column="location_name" property="location_name"/>
+        <result column="quantity" property="quantity"/>
+        <result column="locked_quantity" property="locked_quantity"/>
+        <result column="inventory_status" property="inventory_status"/>
+    </resultMap>
+
+    <select id="list" resultMap="InventoryMap">
+        SELECT * FROM inventory
+    </select>
+
+    <select id="listWithDetails" resultMap="InventoryVOMap">
+        SELECT i.*, g.goods_name, g.unit, l.location_name
+        FROM inventory i
+        LEFT JOIN goods g ON i.goods_id = g.goods_id
+        LEFT JOIN location l ON i.location_id = l.location_id
+        <where>
+            <if test="batchId != null and batchId != ''">
+                AND i.batch_id LIKE CONCAT('%', #{batchId}, '%')
+            </if>
+        </where>
+        ORDER BY i.inventory_id DESC
+    </select>
+
+    <select id="findById" resultMap="InventoryMap">
+        SELECT * FROM inventory WHERE inventory_id = #{inventory_id}
+    </select>
+
+    <insert id="save" useGeneratedKeys="true" keyProperty="inventory_id">
+        INSERT INTO inventory (goods_id, batch_id, warehouse_id, zone_id, location_id, quantity, locked_quantity, inventory_status)
+        VALUES (#{goods_id}, #{batch_id}, #{warehouse_id}, #{zone_id}, #{location_id}, #{quantity}, #{locked_quantity}, #{inventory_status})
+    </insert>
+
+    <update id="update" parameterType="com.neuedu.pmf.entity.Inventory">
+        UPDATE inventory
+        <set>
+            <if test="goods_id != null">goods_id = #{goods_id},</if>
+            <if test="batch_id != null">batch_id = #{batch_id},</if>
+            <if test="warehouse_id != null">warehouse_id = #{warehouse_id},</if>
+            <if test="zone_id != null">zone_id = #{zone_id},</if>
+            <if test="location_id != null">location_id = #{location_id},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="locked_quantity != null">locked_quantity = #{locked_quantity},</if>
+            <if test="inventory_status != null">inventory_status = #{inventory_status},</if>
+        </set>
+        WHERE inventory_id = #{inventory_id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM inventory WHERE inventory_id = #{inventory_id}
+    </delete>
+
+    <delete id="deleteByBatchId">
+        DELETE FROM inventory WHERE batch_id = #{batch_id}
+    </delete>
+
+    <update id="updateStatusByBatchId">
+        UPDATE inventory SET inventory_status = #{inventory_status} WHERE batch_id = #{batch_id}
+    </update>
+
+    <select id="findByLocationId" resultMap="InventoryVOMap">
+        SELECT i.*, g.goods_name, g.unit, l.location_name
+        FROM inventory i
+        LEFT JOIN goods g ON i.goods_id = g.goods_id
+        LEFT JOIN location l ON i.location_id = l.location_id
+        WHERE i.location_id = #{location_id} AND i.inventory_status = '正常'
+    </select>
+
+    <select id="findByLocationIdAllStatus" resultMap="InventoryVOMap">
+        SELECT i.*, g.goods_name, g.unit, l.location_name
+        FROM inventory i
+        LEFT JOIN goods g ON i.goods_id = g.goods_id
+        LEFT JOIN location l ON i.location_id = l.location_id
+        WHERE i.location_id = #{location_id}
+    </select>
+
+    <select id="findByGoodsId" resultMap="InventoryVOMap">
+        SELECT i.*, g.goods_name, g.unit, l.location_name
+        FROM inventory i
+        LEFT JOIN goods g ON i.goods_id = g.goods_id
+        LEFT JOIN location l ON i.location_id = l.location_id
+        WHERE i.goods_id = #{goods_id} AND i.inventory_status = '正常' AND i.quantity > i.locked_quantity
+        ORDER BY i.inventory_id ASC
+    </select>
+
+    <select id="findInventoryByLocationId" resultMap="InventoryMap">
+        SELECT * FROM inventory WHERE location_id = #{location_id} AND quantity > 0
+    </select>
+
+    <select id="findInventoryByWarehouseId" resultMap="InventoryMap">
+        SELECT * FROM inventory WHERE warehouse_id = #{warehouse_id} AND quantity > 0
+    </select>
+
+    <select id="findInventoryByGoodsId" resultMap="InventoryMap">
+        SELECT * FROM inventory WHERE goods_id = #{goods_id} AND quantity > 0
+    </select>
+
+    <select id="findInventoryByBatchId" resultMap="InventoryMap">
+        SELECT * FROM inventory WHERE batch_id = #{batch_id} AND quantity > 0
+    </select>
+
+    <select id="findInventoryByKey" resultMap="InventoryMap">
+        SELECT * FROM inventory
+        WHERE goods_id = #{goods_id}
+          AND batch_id = #{batch_id}
+          AND warehouse_id = #{warehouse_id}
+          AND zone_id = #{zone_id}
+          AND location_id = #{location_id}
+        LIMIT 1
+    </select>
+
+</mapper>

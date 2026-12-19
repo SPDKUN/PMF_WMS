@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neuedu.pmf.mapper.FaceProfileMapper">
+
+    <resultMap id="FaceProfileMap" type="com.neuedu.pmf.entity.FaceProfile">
+        <id column="user_id" property="userId"/>
+        <result column="status" property="status"/>
+        <result column="algo_version" property="algoVersion"/>
+        <result column="template_version" property="templateVersion"/>
+        <result column="quality_score" property="qualityScore"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="FaceProfileMap">
+        SELECT * FROM face_profile WHERE user_id = #{userId}
+    </select>
+
+    <insert id="upsert" parameterType="com.neuedu.pmf.entity.FaceProfile">
+        INSERT INTO face_profile (user_id, status, algo_version, template_version, quality_score)
+        VALUES (#{userId}, #{status}, #{algoVersion}, #{templateVersion}, #{qualityScore})
+        ON DUPLICATE KEY UPDATE
+            status = VALUES(status),
+            algo_version = VALUES(algo_version),
+            template_version = VALUES(template_version),
+            quality_score = VALUES(quality_score),
+            updated_at = CURRENT_TIMESTAMP
+    </insert>
+
+    <delete id="deleteByUserId">
+        DELETE FROM face_profile WHERE user_id = #{userId}
+    </delete>
+
+    <select id="listAllWithUser" resultType="com.neuedu.pmf.vo.FaceProfileVO">
+        SELECT u.user_id        AS userId,
+               u.username       AS username,
+               u.real_name      AS realName,
+               u.position       AS position,
+               p.status         AS status,
+               p.template_version AS templateVersion,
+               p.quality_score  AS qualityScore,
+               p.updated_at     AS updatedAt
+        FROM user u
+        LEFT JOIN face_profile p ON p.user_id = u.user_id
+        ORDER BY p.updated_at DESC, u.user_id
+    </select>
+</mapper>

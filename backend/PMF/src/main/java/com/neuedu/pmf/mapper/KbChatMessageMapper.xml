@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neuedu.pmf.mapper.KbChatMessageMapper">
+
+    <resultMap id="MsgMap" type="com.neuedu.pmf.entity.KbChatMessage">
+        <id column="msg_id" property="msgId"/>
+        <result column="user_id" property="userId"/>
+        <result column="kb_id" property="kbId"/>
+        <result column="session_id" property="sessionId"/>
+        <result column="role" property="role"/>
+        <result column="content" property="content"/>
+        <result column="citations" property="citations"/>
+        <result column="mode" property="mode"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <insert id="save" parameterType="com.neuedu.pmf.entity.KbChatMessage"
+            useGeneratedKeys="true" keyProperty="msgId">
+        INSERT INTO kb_chat_message (user_id, kb_id, session_id, role, content, citations, mode)
+        VALUES (#{userId}, #{kbId}, #{sessionId}, #{role}, #{content}, #{citations}, #{mode})
+    </insert>
+
+    <select id="listRecent" resultMap="MsgMap">
+        SELECT * FROM kb_chat_message
+        WHERE kb_id = #{kbId} AND user_id = #{userId}
+        ORDER BY msg_id DESC
+        LIMIT #{limit}
+    </select>
+
+    <delete id="deleteByKb">
+        DELETE FROM kb_chat_message WHERE kb_id = #{kbId}
+    </delete>
+
+    <select id="countByKbRole" resultType="int">
+        SELECT COUNT(*) FROM kb_chat_message
+        WHERE kb_id = #{kbId} AND user_id = #{userId} AND role = #{role}
+    </select>
+
+    <select id="countByUserRole" resultType="int">
+        SELECT COUNT(*) FROM kb_chat_message
+        WHERE user_id = #{userId} AND role = #{role}
+    </select>
+
+</mapper>

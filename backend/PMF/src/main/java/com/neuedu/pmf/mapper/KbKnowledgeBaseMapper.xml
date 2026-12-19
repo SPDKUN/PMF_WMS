@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neuedu.pmf.mapper.KbKnowledgeBaseMapper">
+
+    <resultMap id="KbMap" type="com.neuedu.pmf.entity.KbKnowledgeBase">
+        <id column="kb_id" property="kbId"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="is_system" property="isSystem"/>
+        <result column="doc_count" property="docCount"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="listByUser" resultMap="KbMap">
+        SELECT * FROM kb_knowledge_base
+        WHERE user_id = #{userId}
+        ORDER BY updated_at DESC, kb_id DESC
+    </select>
+
+    <select id="findById" resultMap="KbMap">
+        SELECT * FROM kb_knowledge_base WHERE kb_id = #{kbId}
+    </select>
+
+    <select id="findByUserAndName" resultMap="KbMap">
+        SELECT * FROM kb_knowledge_base
+        WHERE user_id = #{userId} AND name = #{name}
+        LIMIT 1
+    </select>
+
+    <insert id="save" parameterType="com.neuedu.pmf.entity.KbKnowledgeBase"
+            useGeneratedKeys="true" keyProperty="kbId">
+        INSERT INTO kb_knowledge_base (user_id, name, description, is_system, doc_count)
+        VALUES (#{userId}, #{name}, #{description}, #{isSystem}, #{docCount})
+    </insert>
+
+    <update id="update" parameterType="com.neuedu.pmf.entity.KbKnowledgeBase">
+        UPDATE kb_knowledge_base
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        WHERE kb_id = #{kbId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM kb_knowledge_base WHERE kb_id = #{kbId}
+    </delete>
+
+    <update id="refreshDocCount">
+        UPDATE kb_knowledge_base
+        SET doc_count = (SELECT COUNT(*) FROM kb_document WHERE kb_id = #{kbId})
+        WHERE kb_id = #{kbId}
+    </update>
+
+    <select id="countByUser" resultType="int">
+        SELECT COUNT(*) FROM kb_knowledge_base WHERE user_id = #{userId}
+    </select>
+
+</mapper>

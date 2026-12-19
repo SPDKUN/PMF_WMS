@@ -1,0 +1,20 @@
+# PMF_WMS rag-service 运行依赖（Python 3.12）
+# 安装（Windows，在 rag-service 目录执行）：
+#   python -m venv .venv
+#   .venv\Scripts\python.exe -m pip install -r requirements.txt
+fastapi==0.115.6
+uvicorn==0.34.0
+python-multipart==0.0.20
+pydantic==2.14.4
+numpy==2.3.5
+jieba==0.42.1
+pypdf==7.1.0
+python-docx==1.2.0
+openpyxl==3.1.5
+requests==2.34.2
+
+# 说明：
+# - 不安装 torch/transformers：本地大模型由 Lead 独立的 llm-service（8004）提供，
+#   rag-service 通过 HTTP 调用（LLM_PROVIDER=auto/local_http），失败自动回退 extractive。
+# - 生成 tests/data 样例 PDF 的脚本额外使用 fpdf2（仅开发测试用）：
+#     .venv\Scripts\python.exe -m pip install fpdf2==2.8.6

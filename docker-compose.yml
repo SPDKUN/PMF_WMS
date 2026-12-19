@@ -1,0 +1,295 @@
+# ==========================================================================
+# PMF_WMS 4-3 容器化编排（MySQL 主从 / Redis / Neo4j / RabbitMQ / 双后端 / Nginx）
+# --------------------------------------------------------------------------
+# 第 2 周新增：MySQL 一主一从（读写分离）、RabbitMQ（异步日志）、共享上传卷、
+#             Nginx 三种负载均衡策略（配置在 deploy/nginx/conf.d，可热切换）
+# --------------------------------------------------------------------------
+# 端口规划（刻意避开本机已被占用的端口：80/443 Dify、3306 本机 MySQL、6379 本机 Redis）：
+#   MySQL 主库  3307 -> 容器 3306      MySQL 从库 3308 -> 容器 3306
+#   Redis       6380 -> 容器 6379      RabbitMQ   15672 -> 控制台 15672
+#   Neo4j       7474 / 7687
+#   backend-a   8088（另暴露 RMI 1099/1100）   backend-b 8089
+#   Nginx       18080 -> 容器 80（前端页面 + /api 反向代理与负载均衡）
+# --------------------------------------------------------------------------
+# 使用方式：
+#   1) copy .env.example .env（按需改密码），或直接运行 start-4-3.ps1
+#   2) 构建并启动：docker compose up -d --build
+#   3) 停止：docker compose down（保留数据卷）；彻底清理：docker compose down -v
+# ==========================================================================
+name: pmf-wms
+
+# 两个后端实例共用的环境变量（SERVER_PORT 在各自服务里覆盖）
+# 说明：Spring Boot 支持「环境变量 -> application.yaml 属性」的宽松绑定；
+#       读写分离相关变量 DB_MASTER_URL / DB_SLAVE_URL 由 DataSourceConfig 读取。
+x-backend-env: &backend-env
+  # ---------------- 数据库读写分离（第 2 周 4.6） ----------------
+  DB_MASTER_URL: "jdbc:mysql://mysql:3306/pmf?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true"
+  DB_SLAVE_URL: "jdbc:mysql://mysql-slave:3306/pmf?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true"
+  # 应用数据库账号：不用 root（root 有 SUPER 会绕过从库 read-only，见 deploy/mysql/init/03-app-user.sql）
+  DB_USERNAME: "wmsapp"
+  DB_PASSWORD: "${APP_DB_PASSWORD:-wmsapp123}"
+  # 兼容原有 spring.datasource.* 配置（未启用读写分离时兜底）
+  SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/pmf?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true"
+  SPRING_DATASOURCE_USERNAME: "wmsapp"
+  SPRING_DATASOURCE_PASSWORD: "${APP_DB_PASSWORD:-wmsapp123}"
+
+  SPRING_DATA_REDIS_HOST: "redis"
+  SPRING_DATA_REDIS_PORT: "6379"
+  # 第 1 周遗留优化：Redis 故障时快速失败（2s），缓存降级为查库
+  REDIS_TIMEOUT: "2000ms"
+
+  # ---------------- RabbitMQ（第 2 周 4.2：操作日志异步化） ----------------
+  RABBITMQ_HOST: "rabbitmq"
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_USER: "wms"
+  RABBITMQ_PASSWORD: "wms123"
+  RABBITMQ_VHOST: "/"
+
+  # ---------------- 共享上传目录（第 2 周 4.7：双实例共享文件） ----------------
+  FILE_UPLOAD_ROOT: "/data/upload/file/"
+  FILE_TEMP_ROOT: "/data/upload/temp/"
+  KB_UPLOAD_ROOT: "/data/upload/kb/"
+
+  # JWT / AES 密钥：默认值与 JwtConstants、AesUtil 中的常量一致，保证容器与本机签发/解析的 token 互通
+  JWT_SECRET: "${JWT_SECRET:-health-management-backend-2026-jwt-secret-key-123456}"
+  AES_SECRET_KEY: "${AES_SECRET_KEY:-PMF-WMS-AES-Key-2026!!SecretKey#}"
+  DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+  CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost:18080,http://127.0.0.1:18080}"
+  TZ: "Asia/Shanghai"
+  # 4 个 Python FastAPI 服务运行在 Windows 宿主机；容器内用 host.docker.internal 访问
+  FACE_SERVICE_BASE_URL: "http://host.docker.internal:8001"
+  RAG_SERVICE_BASE_URL: "http://host.docker.internal:8002"
+  GRAPH_SERVICE_BASE_URL: "http://host.docker.internal:8003"
+  LLM_SERVICE_BASE_URL: "http://host.docker.internal:8004"
+
+# 两个后端实例共用的构建配置（同一 Dockerfile，构建产物会被 BuildKit 层缓存复用）
+x-backend-build: &backend-build
+  context: ./backend/PMF
+  dockerfile: Dockerfile
+
+services:
+  # ---------------------------------------------------- MySQL 主库（写）
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:-PmfWms_Dev_2026}"
+      # 默认只建 root@localhost，必须放开 root 远程登录，容器内后端才能用 root 连接
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: "pmf"
+      TZ: "Asia/Shanghai"
+    # 主从复制（GTID 模式）：server-id=1，开启 binlog，按 ROW 格式记录
+    command:
+      - --server-id=1
+      - --log-bin=mysql-bin
+      - --binlog-format=ROW
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+    ports:
+      - "3307:3306"
+    volumes:
+      # 首次启动（数据卷为空）时自动执行：01 业务数据 dump、02 创建复制账号 repl
+      - ./deploy/mysql/init:/docker-entrypoint-initdb.d:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ---------------------------------------------------- MySQL 从库（只读）
+  mysql-slave:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:-PmfWms_Dev_2026}"
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: "pmf"
+      TZ: "Asia/Shanghai"
+    command:
+      - --server-id=2
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      # 只读：应用写请求只发主库；直接对从库 INSERT 会报 read-only 错误（可用于验收演示）
+      - --read-only=ON
+    ports:
+      - "3308:3306"
+    volumes:
+      # 首次启动自动执行：向主库发起 GTID 自动定位复制并 START REPLICA
+      - ./deploy/mysql/slave-init:/docker-entrypoint-initdb.d:ro
+      - mysql-slave-data:/var/lib/mysql
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ------------------------------------------------------------------ Redis
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-}"
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis-data:/data
+    command:
+      - sh
+      - -c
+      - |
+        if [ -n "$${REDIS_PASSWORD}" ]; then
+          exec redis-server --appendonly yes --requirepass "$${REDIS_PASSWORD}";
+        else
+          exec redis-server --appendonly yes;
+        fi
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          if [ -n "$${REDIS_PASSWORD}" ]; then
+            redis-cli --no-auth-warning -a "$${REDIS_PASSWORD}" ping | grep -q PONG;
+          else
+            redis-cli ping | grep -q PONG;
+          fi
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # -------------------------------------------------------- RabbitMQ（4.2）
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: "wms"
+      RABBITMQ_DEFAULT_PASS: "wms123"
+      TZ: "Asia/Shanghai"
+    ports:
+      - "15672:15672"   # 管理控制台：http://localhost:15672（wms / wms123）
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      # 调整内存水位，避免本机多容器并存时触发 RabbitMQ 内存告警阻塞生产者
+      - ./deploy/rabbitmq/rabbitmq.conf:/etc/rabbitmq/conf.d/99-custom.conf:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+  # ------------------------------------------------------------------ Neo4j
+  neo4j:
+    image: neo4j:5
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: "${NEO4J_AUTH:-none}"
+      TZ: "Asia/Shanghai"
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/7474' 2>/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  # -------------------------------------------------------------- backend-a
+  backend-a:
+    build: *backend-build
+    image: pmf-wms-backend:4-3
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      SERVER_PORT: "8088"
+      # RMI 导出对象固定端口 1100；对外发布的 RMI 主机名设为 localhost（宿主机客户端可直连）
+      JAVA_TOOL_OPTIONS: "-Djava.rmi.server.hostname=localhost"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8088:8088"
+      - "1099:1099"   # RMI Registry（课程 4.3）
+      - "1100:1100"   # RMI 导出对象固定端口（便于宿主机客户端直连验证）
+    volumes:
+      # 共享上传目录：A、B 两个实例挂同一份数据，解决负载均衡下的文件可见性问题
+      - "${UPLOAD_HOST_DIR:-./project/upload}:/data/upload"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mysql-slave:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      # 后端暂未引入 Actuator，用 bash /dev/tcp 探测端口
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8088' 2>/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  # -------------------------------------------------------------- backend-b
+  backend-b:
+    build: *backend-build
+    image: pmf-wms-backend:4-3
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      SERVER_PORT: "8089"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8089:8089"
+    volumes:
+      - "${UPLOAD_HOST_DIR:-./project/upload}:/data/upload"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mysql-slave:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8089' 2>/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  # ------------------------------------------------------------------ Nginx
+  # 前端静态资源 + /api 反向代理；负载均衡策略配置在 deploy/nginx/conf.d/upstream.conf，
+  # 可切换 轮询 / least_conn / ip_hash 三种策略（deploy/lb/switch-lb.ps1，第 2 周 4.7）
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "18080:80"
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      # upstream 策略文件目录（替换文件后 docker compose exec nginx nginx -s reload 热加载）
+      - ./deploy/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./front/dist:/usr/share/nginx/html:ro
+    depends_on:
+      backend-a:
+        condition: service_healthy
+      backend-b:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
+  mysql-slave-data:
+  redis-data:
+  rabbitmq-data:
+  neo4j-data:

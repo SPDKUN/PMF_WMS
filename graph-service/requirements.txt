@@ -1,0 +1,11 @@
+# graph-service runtime dependencies (Python 3.9+)
+# install: .venv\Scripts\python.exe -m pip install -r requirements.txt
+fastapi>=0.110,<1.0
+uvicorn>=0.27,<1.0
+neo4j>=5.14,<7.0
+jieba>=0.42.1
+pydantic>=2.5,<3.0
+
+# test dependencies (pytest integration tests + real HTTP smoke script)
+pytest>=7.4
+httpx>=0.25

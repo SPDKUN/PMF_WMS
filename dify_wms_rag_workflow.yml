@@ -1,0 +1,199 @@
+app:
+  description: 'Dify HTTP 节点调用 PMF_WMS 本地 RAG 服务，演示工作流编排'
+  icon: 🔧
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: WMS知识问答-HTTP-RAG
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.3.1
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: start-to-http
+      source: 'start_node'
+      sourceHandle: source
+      target: 'http_node'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: http-to-code
+      source: 'http_node'
+      sourceHandle: source
+      target: 'code_node'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: code-to-end
+      source: 'code_node'
+      sourceHandle: source
+      target: 'end_node'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: question
+          max_length: null
+          options: []
+          required: true
+          type: text-input
+          variable: question
+      height: 90
+      id: 'start_node'
+      position:
+        x: 30
+        y: 227
+      positionAbsolute:
+        x: 30
+        y: 227
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '调用本地 rag-service /v1/chat'
+        selected: false
+        title: HTTP 请求
+        type: http-request
+        method: post
+        url: http://host.docker.internal:8002/v1/chat
+        authorization:
+          type: no-auth
+          config: null
+        headers: |
+          X-Internal-Token: dev-rag-token
+          Content-Type: application/json
+        params: ''
+        body:
+          type: json
+          data:
+          - key: ''
+            type: text
+            value: |
+              {"question":"{{#start_node.question#}}","kb_id":17,"user_id":3,"mode":"rag"}
+        timeout:
+          max_connect_timeout: 10000
+          max_read_timeout: 120000
+          max_write_timeout: 120000
+        retry_config:
+          retry_enabled: true
+          max_retries: 1
+          retry_interval: 1000
+      height: 90
+      id: 'http_node'
+      position:
+        x: 334
+        y: 227
+      positionAbsolute:
+        x: 334
+        y: 227
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: |
+          import json
+          def main(body: str) -> dict:
+              try:
+                  data = json.loads(body)
+              except Exception:
+                  data = {}
+              return {"answer": data.get("answer", "")}
+        code_language: python3
+        desc: '解析 RAG HTTP 响应，提取 answer'
+        outputs:
+          answer:
+            children: null
+            type: string
+        selected: false
+        title: 解析回答
+        type: code
+        variables:
+        - variable: body
+          value_selector:
+          - 'http_node'
+          - body
+          value_type: string
+      height: 90
+      id: 'code_node'
+      position:
+        x: 638
+        y: 227
+      positionAbsolute:
+        x: 638
+        y: 227
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - 'code_node'
+          - answer
+          value_type: string
+          variable: answer
+        selected: false
+        title: End
+        type: end
+      height: 90
+      id: 'end_node'
+      position:
+        x: 942
+        y: 227
+      positionAbsolute:
+        x: 942
+        y: 227
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.7

@@ -1,0 +1,193 @@
+# =====================================================================================
+# 配置外置说明（实训 4-3 第 1 周 / 课程 4.18 安全整改）
+#   1) 端口、数据库、Redis、DeepSeek Key、CORS 白名单均支持环境变量覆盖，括号内为默认值，
+#      未设置环境变量时默认值保证“本机直接运行”可用；
+#   2) 生产 / docker compose 部署时通过环境变量注入（与 deploy/.env 对齐），
+#      不要把生产密码、真实 API Key 提交到仓库；
+#   3) 环境变量对照表：
+#      SERVER_PORT / DB_URL / DB_USERNAME / DB_PASSWORD /
+#      REDIS_HOST / REDIS_PORT / REDIS_PASSWORD / DEEPSEEK_API_KEY / CORS_ALLOWED_ORIGINS
+#   4) 日志已切换为 Log4j2（见 log4j2-spring.xml），本文件只声明 logging.config 与日志级别。
+# =====================================================================================
+
+# DeepSeek大模型配置：密钥不写死，必须通过环境变量 DEEPSEEK_API_KEY 注入
+# 说明：默认空字符串表示未配置；DeepSeek 调用失败时 AiServiceImpl 会自动回退本机 llm-service(8004)
+deepseek:
+  api-key: ${DEEPSEEK_API_KEY:}   # 演示/生产前请先设置 DEEPSEEK_API_KEY=sk-xxx，禁止在此处填写真实 Key
+  api-url: https://api.deepseek.com/v1/chat/completions
+  model: deepseek-flash  # DeepSeek V4.1 Flash
+  temperature: 0.2  # 健康咨询需要严谨，数值越低回答越准确，建议0.1-0.3
+  max-tokens: 2048  # 单次回答最大长度
+
+# 分页管理
+pagehelper:
+  helper-dialect: mysql  # 指定数据库方言
+  reasonable: true      # 合理化分页：页码异常时自动修正
+  support-methods-arguments: true
+
+# CORS 允许来源（逗号分隔，由 CorsConfig 读取；环境变量 CORS_ALLOWED_ORIGINS 覆盖）
+# 安全整改：不再使用通配符 "*"，默认只放行本机前端 8080 与备用预览端口 18080
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8080,http://127.0.0.1:8080,http://localhost:18080,http://127.0.0.1:18080}
+
+# 数据库的驱动
+spring:
+  datasource:
+    # 连接串 / 账号 / 密码均支持环境变量覆盖，默认值 = 本机开发环境（MySQL 8/9）
+    # MySQL 8/9 使用 caching_sha2_password 认证，非 SSL 连接下必须允许取公钥，
+    # 否则认证缓存失效后会报 “Public Key Retrieval is not allowed”，接口全部 500
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/pmf?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:PmfWms_Dev_2026}
+
+  data:
+    redis:
+      # Redis服务器地址（compose 部署时由 REDIS_HOST 指向 redis 服务名）
+      host: ${REDIS_HOST:localhost}
+      # Redis端口（默认6379）
+      port: ${REDIS_PORT:6379}
+      # Redis密码（无密码则留空，通过环境变量 REDIS_PASSWORD 注入）
+      password: ${REDIS_PASSWORD:}
+      # 连接超时时间（毫秒）：从 120s 缩短为 2s（第 1 周遗留问题），
+      # Redis 故障时缓存操作“快速失败”，由 CacheErrorHandler 降级为查库，避免请求被拖住 120 秒
+      timeout: ${REDIS_TIMEOUT:2000ms}
+      # 数据库索引（Redis默认16个库，默认使用0库）
+      database: 0
+      # 连接池配置（提升性能）
+      lettuce:
+        pool:
+          # 最大活跃连接数
+          max-active: 8
+          # 最大空闲连接数
+          max-idle: 8
+          # 最小空闲连接数
+          min-idle: 3
+          # 最大等待时间（毫秒，-1表示无限制）
+          max-wait: -1ms
+  # ------------------ RabbitMQ（第 2 周：操作日志异步化） ------------------
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:wms}
+    password: ${RABBITMQ_PASSWORD:wms123}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    # 消费者：自动 ACK；消费抛异常时不重新入队（进入死信队列，避免无限重试刷屏）
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000ms
+
+  servlet:
+    multipart:
+      max-file-size: 25MB        # 单个文件最大25MB（知识库业务层再限制20MB，超限返回1207）
+      max-request-size: 30MB     # 单次请求最大30MB
+
+# 文件上传核心配置（注意：FileUtil 读取的是顶层 file.upload.*，不能缩进到 spring 下面）
+# 本机路径，compose 部署时需通过挂载保持同样的宿主路径
+file:
+  upload:
+    # 本机默认值；docker compose 部署时由 FILE_UPLOAD_ROOT / FILE_TEMP_ROOT 指向共享卷 /data/upload/*，
+    # 两个后端实例挂载同一共享卷，解决“A 实例上传、B 实例读不到”的问题（第 2 周 4.7）
+    root-path: ${FILE_UPLOAD_ROOT:./project/upload/file/}   # 本地默认相对项目根目录；容器部署由 FILE_UPLOAD_ROOT 指向共享卷
+    temp-root-path: ${FILE_TEMP_ROOT:./project/upload/temp/}
+    allow-types: jpg,png,jpeg,gif,pdf # 仅允许图片类型（头像）
+    # 双层随机路径长度
+    first-level-length: 2
+    second-level-length: 3
+    max-size: 10485760 # 10MB
+
+mybatis:
+  mapper-locations: classpath:com/neuedu/pmf/mapper/*.xml
+  type-aliases-package: com.neuedu.pmf.entity
+  configuration:
+    # SQL 日志改走 SLF4J（最终由 Log4j2 输出）：不再用 StdOutImpl 直接 System.out 打印，
+    # 这样 SQL 日志也带 traceId，可写入 logs/pmf-wms.log 供日志分析
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+    map-underscore-to-camel-case: true
+
+# 日志配置（Log4j2）
+logging:
+  # 指定 Log4j2 配置文件（位于 classpath 下），Appender/滚动/异步策略均在该 XML 中定义
+  config: classpath:log4j2-spring.xml
+  # 说明：Log4j2 的 Appender 和格式在 log4j2-spring.xml 中定义；这里的 logging.level 会在启动后
+  # 由 Spring Boot 覆盖到同名 Logger 上（与 XML 中级别保持一致即可，避免两处不一致时“改了不生效”）
+  level:
+    root: info
+    com.neuedu.pmf: debug          # 业务日志：com.neuedu.pmf.*（包含 Mapper SQL，MyBatis 已切到 Slf4jImpl）
+    com.neuedu.pmf.mapper: debug   # Mapper 接口 SQL 日志（MyBatis statement id 以 Mapper 全限定名开头）
+    org.mybatis: debug             # MyBatis / MyBatis-Spring 内部日志（如嫌噪音大改为 info）
+    org.apache.ibatis: info        # MyBatis 内核日志，避免与上面重复刷屏
+    # java.sql: info               # JDBC 底层日志默认 info，避免 ResultSet 级日志刷屏
+
+face:
+  service:
+    # Python 人脸服务地址（仅本机，face-service 启动在 8001）
+    base-url: http://127.0.0.1:8001
+    token: dev-face-token
+
+# 阶段2 任务2/3：RAG / GraphRAG 知识库
+rag:
+  service:
+    # Python rag-service（仅本机 8002）
+    base-url: http://127.0.0.1:8002
+    token: dev-rag-token
+
+graph:
+  service:
+    # Python graph-service + Neo4j（仅本机 8003）
+    base-url: http://127.0.0.1:8003
+    token: dev-graph-token
+
+llm:
+  service:
+    # Python llm-service（Qwen + BGE 向量，仅本机 8004）
+    base-url: http://127.0.0.1:8004
+    token: dev-llm-token
+
+kb:
+  upload:
+    # 知识库文档非公开存储目录（不要放到 /upload/** 公开映射下）
+    root-path: ${KB_UPLOAD_ROOT:./project/upload/kb/}
+
+server:
+  # 端口支持环境变量覆盖（默认 8088；compose 部署时由 SERVER_PORT 注入）
+  port: ${SERVER_PORT:8088}
+  address: 0.0.0.0
+  # 第 3 周浏览器端性能优化（4.11）：HTTP 响应压缩（JSON/JS/CSS 等），
+  # 与 Nginx 的 gzip / gzip_static 配合，降低首屏与接口传输体积
+  compression:
+    enabled: true
+    min-response-size: 1KB
+    mime-types: application/json,application/javascript,text/css,text/html,text/plain,application/xml,image/svg+xml
+
+# 第 4 周智能运维（4.15）：Actuator 运行状态与指标
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers,env
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: pmf-wms
+    distribution:
+      percentiles:
+        http.server.requests: 0.5,0.95,0.99
+      percentiles-histogram:
+        http.server.requests: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: PMF_WMS
+    version: 0.0.1-SNAPSHOT
+    stage: "4-3 实训（第 1-4 周）"

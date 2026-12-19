@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neuedu.pmf.mapper.KbDocumentMapper">
+
+    <resultMap id="DocMap" type="com.neuedu.pmf.entity.KbDocument">
+        <id column="doc_id" property="docId"/>
+        <result column="kb_id" property="kbId"/>
+        <result column="user_id" property="userId"/>
+        <result column="filename" property="filename"/>
+        <result column="file_type" property="fileType"/>
+        <result column="file_size" property="fileSize"/>
+        <result column="storage_path" property="storagePath"/>
+        <result column="sha256" property="sha256"/>
+        <result column="status" property="status"/>
+        <result column="chunk_count" property="chunkCount"/>
+        <result column="char_count" property="charCount"/>
+        <result column="graph_status" property="graphStatus"/>
+        <result column="error_msg" property="errorMsg"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="listByKb" resultMap="DocMap">
+        SELECT * FROM kb_document
+        WHERE kb_id = #{kbId} AND user_id = #{userId}
+        ORDER BY doc_id DESC
+    </select>
+
+    <select id="findById" resultMap="DocMap">
+        SELECT * FROM kb_document WHERE doc_id = #{docId}
+    </select>
+
+    <insert id="save" parameterType="com.neuedu.pmf.entity.KbDocument"
+            useGeneratedKeys="true" keyProperty="docId">
+        INSERT INTO kb_document
+            (kb_id, user_id, filename, file_type, file_size, storage_path, sha256,
+             status, chunk_count, char_count, graph_status, error_msg)
+        VALUES
+            (#{kbId}, #{userId}, #{filename}, #{fileType}, #{fileSize}, #{storagePath}, #{sha256},
+             #{status}, #{chunkCount}, #{charCount}, #{graphStatus}, #{errorMsg})
+    </insert>
+
+    <update id="updateAfterIngest" parameterType="com.neuedu.pmf.entity.KbDocument">
+        UPDATE kb_document
+        SET status = #{status},
+            chunk_count = #{chunkCount},
+            char_count = #{charCount},
+            graph_status = #{graphStatus},
+            error_msg = #{errorMsg}
+        WHERE doc_id = #{docId}
+    </update>
+
+    <update id="updateFile" parameterType="com.neuedu.pmf.entity.KbDocument">
+        UPDATE kb_document
+        SET filename = #{filename},
+            file_type = #{fileType},
+            file_size = #{fileSize},
+            storage_path = #{storagePath},
+            sha256 = #{sha256},
+            status = 0,
+            chunk_count = 0,
+            char_count = 0,
+            graph_status = 0,
+            error_msg = NULL
+        WHERE doc_id = #{docId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM kb_document WHERE doc_id = #{docId}
+    </delete>
+
+    <delete id="deleteByKb">
+        DELETE FROM kb_document WHERE kb_id = #{kbId}
+    </delete>
+
+    <select id="countByKb" resultType="int">
+        SELECT COUNT(*) FROM kb_document WHERE kb_id = #{kbId}
+    </select>
+
+    <select id="sumByKb" resultType="java.util.LinkedHashMap">
+        SELECT COUNT(*)                      AS docCount,
+               COALESCE(SUM(chunk_count), 0) AS chunkCount,
+               COALESCE(SUM(char_count), 0)  AS charCount
+        FROM kb_document
+        WHERE kb_id = #{kbId}
+    </select>
+
+    <select id="sumByUser" resultType="java.util.LinkedHashMap">
+        SELECT COUNT(*)                      AS docCount,
+               COALESCE(SUM(chunk_count), 0) AS chunkCount,
+               COALESCE(SUM(char_count), 0)  AS charCount
+        FROM kb_document
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="countByType" resultType="java.util.LinkedHashMap">
+        SELECT COALESCE(file_type, 'other') AS type, COUNT(*) AS count
+        FROM kb_document
+        WHERE kb_id = #{kbId}
+        GROUP BY COALESCE(file_type, 'other')
+        ORDER BY count DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Log4j2 日志配置（Spring Boot 3.5.4 / Java 17）
+
+    对应课程第 8 周“日志分析 Log4j”任务，落地内容：
+      1. Console       ：控制台输出，方便本机开发、课程演示时直接看到业务日志与 SQL；
+      2. RollingFile   ：写入 logs/pmf-wms.log，按“天 + 10MB 大小”滚动，历史文件压缩为 .gz，最多保留 30 个；
+      3. Async         ：用 AsyncAppender 包装文件 Appender，队列 bufferSize=4096、blocking=true（队列满时阻塞，
+                         由当前线程同步落盘，不采用丢弃策略），避免磁盘 I/O 拖慢业务线程；
+      4. 日志行带 traceId：JwtAuthenticationFilter 在每个请求开始时把 16 位 traceId 放入 MDC，
+                         这里通过 %X{traceId} 输出，方便按请求链路做日志分析。
+
+    重要说明：
+      - 日志文件相对路径 logs/ 相对于应用的启动工作目录（用 mvnw 启动时即 backend/PMF 目录）；
+      - monitorInterval="30"：每 30 秒检测本文件是否被修改，修改后自动热加载，无需重启；
+      - 课程给出的参考 pattern（Logback 写法）为：
+            %d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{traceId:-}] %logger{36} - %msg%n
+        Log4j2 的 %X 不支持 Logback 的 “key:-默认值” 语法（会把 traceId:- 当成 MDC 的 key，导致 traceId 不输出），
+        因此实际使用 Log4j2 支持的 %X{traceId}（无 traceId 时该位置为空），其余字段与课程要求完全一致；
+        另外 Log4j2 的 %logger{36} 语义是“保留末尾 36 个包名元素”，对普通 Logger 名等价于输出完整类名，不影响阅读。
+      - 级别约定：root=INFO；com.neuedu.pmf=DEBUG（业务 + MyBatis SQL，便于验收观察）；org.mybatis=DEBUG；
+        application.yaml 的 logging.level 会在启动后覆盖同名 Logger，两处保持同一套值即可。
+-->
+<Configuration status="WARN" monitorInterval="30">
+
+    <Properties>
+        <!-- 日志目录与文件（相对应用启动目录） -->
+        <Property name="LOG_DIR">logs</Property>
+        <!-- 统一日志格式：时间 + 级别 + traceId + Logger + 消息 -->
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{traceId}] %logger{36} - %msg%n</Property>
+    </Properties>
+
+    <Appenders>
+        <!-- 1. 控制台输出 -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+        </Console>
+
+        <!-- 2. 滚动文件输出：按天 + 按 10MB 滚动，历史文件压缩为 .gz，最多保留 30 个 -->
+        <RollingFile name="RollingFile"
+                     fileName="${LOG_DIR}/pmf-wms.log"
+                     filePattern="${LOG_DIR}/pmf-wms-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <!-- 每天滚动一次（modulate 让滚动发生在整点边界，避免文件时间漂移） -->
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <!-- 单文件超过 10MB 时滚动 -->
+                <SizeBasedTriggeringPolicy size="10 MB"/>
+            </Policies>
+            <!-- max=30：同一时间窗口最多保留 30 个滚动文件；Delete 再兜底控制 .gz 归档文件总数不超过 30 个 -->
+            <DefaultRolloverStrategy max="30">
+                <Delete basePath="${LOG_DIR}" maxDepth="1">
+                    <IfFileName glob="pmf-wms-*.log.gz"/>
+                    <IfAccumulatedFileCount exceeds="30"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+
+        <!-- 3. 异步 Appender：包装文件输出，队列 4096，队列满时阻塞（不丢日志） -->
+        <Async name="AsyncFile" bufferSize="4096" blocking="true" shutdownTimeout="0">
+            <AppenderRef ref="RollingFile"/>
+        </Async>
+    </Appenders>
+
+    <Loggers>
+        <!-- 业务代码：DEBUG 级别，便于课程验收看到业务日志与 MyBatis SQL（SQL 走 Slf4jImpl，Logger 名即 Mapper 全限定名） -->
+        <Logger name="com.neuedu.pmf" level="DEBUG"/>
+        <!-- MyBatis / MyBatis-Spring 内部日志：DEBUG，如觉得噪音大可改为 INFO -->
+        <Logger name="org.mybatis" level="DEBUG"/>
+        <!-- MyBatis 内核日志与 Spring 框架日志保持 INFO，避免与上面重复刷屏 -->
+        <Logger name="org.apache.ibatis" level="INFO"/>
+        <Logger name="org.springframework" level="INFO"/>
+
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncFile"/>
+        </Root>
+    </Loggers>
+
+</Configuration>

@@ -1,0 +1,309 @@
+app:
+  description: '把 PMF_WMS 的任务型 Agent 接入 Dify：自然语言创建任务、查货物、看任务卡片、执行任务'
+  icon: 🤖
+  icon_background: '#E8F7F1'
+  mode: workflow
+  name: WMS Agent 任务模式（Dify演示）
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.3.1
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: code
+      id: start-to-code-url
+      source: 'start_node'
+      sourceHandle: source
+      target: 'code_url'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: code-url-to-http
+      source: 'code_url'
+      sourceHandle: source
+      target: 'http_node'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: http-to-code-parse
+      source: 'http_node'
+      sourceHandle: source
+      target: 'code_parse'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: code-parse-to-end
+      source: 'code_parse'
+      sourceHandle: source
+      target: 'end_node'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: '输入：message；可选：task_id；execute=是/否'
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: message
+          max_length: null
+          options: []
+          required: true
+          type: text-input
+          variable: message
+        - label: task_id
+          max_length: 32
+          options: []
+          required: false
+          type: text-input
+          variable: task_id
+        - label: execute
+          max_length: 8
+          options: []
+          required: false
+          type: text-input
+          variable: execute
+      height: 110
+      id: 'start_node'
+      position:
+        x: 30
+        y: 227
+      positionAbsolute:
+        x: 30
+        y: 227
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: |
+          def main(task_id: str, execute: str) -> dict:
+              tid = (task_id or "").strip()
+              act = (execute or "").strip()
+              if act in ("是", "执行", "execute", "yes", "1") and tid:
+                  endpoint = "http://host.docker.internal:8088/agent/task/" + tid + "/execute"
+              elif tid:
+                  endpoint = "http://host.docker.internal:8088/agent/task/" + tid + "/message"
+              else:
+                  endpoint = "http://host.docker.internal:8088/agent/task"
+              return {"endpoint": endpoint}
+        code_language: python3
+        desc: '根据 task_id / execute 选择 Agent API 地址'
+        outputs:
+          endpoint:
+            children: null
+            type: string
+        selected: false
+        title: 选择 Agent 接口
+        type: code
+        variables:
+        - variable: task_id
+          value_selector:
+          - 'start_node'
+          - task_id
+          value_type: string
+        - variable: execute
+          value_selector:
+          - 'start_node'
+          - execute
+          value_type: string
+      height: 90
+      id: 'code_url'
+      position:
+        x: 334
+        y: 210
+      positionAbsolute:
+        x: 334
+        y: 210
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '调用 PMF_WMS 的任务型 Agent API'
+        selected: false
+        title: 调用 Agent API
+        type: http-request
+        method: post
+        url: '{{#code_url.endpoint#}}'
+        authorization:
+          type: no-auth
+          config: null
+        headers: |
+          Authorization: Bearer <JWT_TOKEN><JWT_TOKEN>.4sW3oEJIG2WO2R4mToE0Qr5WqIiMkCu0bfCCj0AGYVEcapQBiyGguyP-RMHwOoFC
+          Content-Type: application/json
+        params: ''
+        body:
+          type: json
+          data:
+          - key: ''
+            type: text
+            value: |
+              {"message":"{{#start_node.message#}}"}
+        timeout:
+          max_connect_timeout: 10000
+          max_read_timeout: 120000
+          max_write_timeout: 120000
+        retry_config:
+          retry_enabled: true
+          max_retries: 1
+          retry_interval: 1000
+      height: 90
+      id: 'http_node'
+      position:
+        x: 638
+        y: 210
+      positionAbsolute:
+        x: 638
+        y: 210
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: |
+          import json
+          def main(body: str, task_id: str) -> dict:
+              try:
+                  data = json.loads(body)
+              except Exception:
+                  data = {}
+              result = data.get("data") or {}
+              card = result.get("card") or {}
+              missing = [m.get("label") for m in (result.get("missing") or []) if isinstance(m, dict)]
+              tid = str(result.get("taskId") or task_id or "")
+              lines = []
+              lines.append("任务ID：" + (tid or "无"))
+              if result.get("status"):
+                  lines.append("状态：" + str(result.get("status")))
+              if result.get("assistantMessage"):
+                  lines.append("")
+                  lines.append(str(result.get("assistantMessage")))
+              if card:
+                  lines.append("")
+                  lines.append("【任务卡片】" + str(card.get("summary", "")))
+                  for f in card.get("fields") or []:
+                      if isinstance(f, dict):
+                          lines.append("- " + str(f.get("label", "")) + "：" + str(f.get("value", "")))
+                  lines.append("可执行：" + ("是" if card.get("canExecute") else "否"))
+              if missing:
+                  lines.append("待补字段：" + "、".join(str(x) for x in missing))
+              return {"answer": "\n".join(lines), "task_id": tid, "status": str(result.get("status") or "")}
+        code_language: python3
+        desc: '解析 Agent API 返回，整理成可读的任务卡片'
+        outputs:
+          answer:
+            children: null
+            type: string
+          task_id:
+            children: null
+            type: string
+          status:
+            children: null
+            type: string
+        selected: false
+        title: 整理任务结果
+        type: code
+        variables:
+        - variable: body
+          value_selector:
+          - 'http_node'
+          - body
+          value_type: string
+        - variable: task_id
+          value_selector:
+          - 'start_node'
+          - task_id
+          value_type: string
+      height: 90
+      id: 'code_parse'
+      position:
+        x: 942
+        y: 210
+      positionAbsolute:
+        x: 942
+        y: 210
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - 'code_parse'
+          - answer
+          value_type: string
+          variable: answer
+        - value_selector:
+          - 'code_parse'
+          - task_id
+          value_type: string
+          variable: task_id
+        - value_selector:
+          - 'code_parse'
+          - status
+          value_type: string
+          variable: status
+        selected: false
+        title: End
+        type: end
+      height: 120
+      id: 'end_node'
+      position:
+        x: 1246
+        y: 210
+      positionAbsolute:
+        x: 1246
+        y: 210
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.75

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neuedu.pmf.mapper.AgentTaskMapper">
+    <resultMap id="AgentTaskMap" type="com.neuedu.pmf.entity.AgentTask">
+        <id column="task_id" property="taskId"/>
+        <result column="user_id" property="userId"/>
+        <result column="action" property="action"/>
+        <result column="status" property="status"/>
+        <result column="title" property="title"/>
+        <result column="slots_json" property="slotsJson"/>
+        <result column="messages_json" property="messagesJson"/>
+        <result column="result_json" property="resultJson"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.neuedu.pmf.entity.AgentTask"
+            useGeneratedKeys="true" keyProperty="taskId">
+        INSERT INTO agent_task (user_id, action, status, title, slots_json, messages_json, result_json)
+        VALUES (#{userId}, #{action}, #{status}, #{title}, #{slotsJson}, #{messagesJson}, #{resultJson})
+    </insert>
+
+    <select id="findByIdAndUser" resultMap="AgentTaskMap">
+        SELECT * FROM agent_task WHERE task_id = #{taskId} AND user_id = #{userId}
+    </select>
+
+    <update id="update" parameterType="com.neuedu.pmf.entity.AgentTask">
+        UPDATE agent_task
+        SET action = #{action},
+            status = #{status},
+            title = #{title},
+            slots_json = #{slotsJson},
+            messages_json = #{messagesJson},
+            result_json = #{resultJson}
+        WHERE task_id = #{taskId} AND user_id = #{userId}
+    </update>
+</mapper>

@@ -1,0 +1,69 @@
+health: {"status": "ok", "neo4j": true, "backend": "neo4j", "service": "graph-service", "version": "1.0.0", "neo4j_version": "2026.08.1", "entity_label": "KbEntity", "document_label": "KbDocument"}
+
+== 写入前共享库快照 ==
+{
+  "Entity(其他模块)": 734,
+  "KbEntity(本服务)": 0,
+  "KbDocument(本服务)": 0,
+  "CO_OCCURS(本服务)": 0,
+  "MENTIONS(本服务)": 0,
+  "Problem": 11994,
+  "Category": 9,
+  "Difficulty": 6,
+  "Platform": 2
+}
+ingest doc=92101 -> 200 {'ok': True, 'nodes': 13, 'edges': 42, 'chunks': 2, 'units': 2, 'kb_id': 92101, 'doc_id': 92101, 'backend': 'neo4j', 'sample_entities': ['WMS', '仓储', '管理系统', '规定', '仓库', '管理员', '入库', '订单', '供应商', '质检员'], 'elapsed_ms': 85.0}
+ingest doc=92102 -> 200 {'ok': True, 'nodes': 13, 'edges': 36, 'chunks': 2, 'units': 2, 'kb_id': 92101, 'doc_id': 92102, 'backend': 'neo4j', 'sample_entities': ['库存', '盘点', '仓库', '主管', '差异', '财务部门', '冷库', '温度', '摄氏度', '湿度'], 'elapsed_ms': 93.5}
+
+/v1/graph -> nodes=25 edges=78
+retrieve matched: ['质量检验', '入库'] nodes: 13
+
+== 写入后共享库快照 ==
+{
+  "Entity(其他模块)": 734,
+  "KbEntity(本服务)": 25,
+  "KbDocument(本服务)": 2,
+  "CO_OCCURS(本服务)": 78,
+  "MENTIONS(本服务)": 26,
+  "Problem": 11994,
+  "Category": 9,
+  "Difficulty": 6,
+  "Platform": 2
+}
+
+== Neo4j 实际节点/关系样例 ==
+Document: {'doc_id': 92101, 'filename': 'Neo4j模型验证-入库制度.txt', 'kb_id': 92101, 'user_id': 37}
+Document: {'doc_id': 92102, 'filename': 'Neo4j模型验证-库存盘点.md', 'kb_id': 92101, 'user_id': 37}
+MENTIONS(count=1): {'filename': 'Neo4j模型验证-入库制度.txt', 'name': 'WMS', 'type': 'eng', 'value': 1}
+MENTIONS(count=1): {'filename': 'Neo4j模型验证-库存盘点.md', 'name': '主管', 'type': 'n', 'value': 1}
+MENTIONS(count=1): {'filename': 'Neo4j模型验证-入库制度.txt', 'name': '仓储', 'type': 'j', 'value': 1}
+MENTIONS(count=1): {'filename': 'Neo4j模型验证-入库制度.txt', 'name': '仓库', 'type': 'n', 'value': 2}
+MENTIONS(count=1): {'filename': 'Neo4j模型验证-库存盘点.md', 'name': '仓库', 'type': 'n', 'value': 2}
+CO_OCCURS: {'source': '仓储', 'target': '管理系统', 'weight': 1, 'doc_id': 92101}
+CO_OCCURS: {'source': '仓储', 'target': 'WMS', 'weight': 1, 'doc_id': 92101}
+CO_OCCURS: {'source': '规定', 'target': '订单', 'weight': 1, 'doc_id': 92101}
+CO_OCCURS: {'source': '规定', 'target': '供应商', 'weight': 1, 'doc_id': 92101}
+CO_OCCURS: {'source': 'WMS', 'target': '管理系统', 'weight': 1, 'doc_id': 92101}
+
+== 本服务标签上创建的 schema ==
+constraint: {'name': 'kbdocument_doc_id_unique', 'type': 'NODE_PROPERTY_UNIQUENESS', 'labelsOrTypes': ['KbDocument'], 'properties': ['doc_id']}
+constraint: {'name': 'kbentity_entity_id_unique', 'type': 'NODE_PROPERTY_UNIQUENESS', 'labelsOrTypes': ['KbEntity'], 'properties': ['entity_id']}
+
+DELETE /v1/kb -> {"ok": true, "deleted": 105, "kb_id": 92101, "documents": 2, "relationships": 78, "entities": 25, "backend": "neo4j"}
+
+== 删除后共享库快照 ==
+{
+  "Entity(其他模块)": 734,
+  "KbEntity(本服务)": 0,
+  "KbDocument(本服务)": 0,
+  "CO_OCCURS(本服务)": 0,
+  "MENTIONS(本服务)": 0,
+  "Problem": 11994,
+  "Category": 9,
+  "Difficulty": 6,
+  "Platform": 2
+}
+
+删除后 /v1/graph -> nodes=0 edges=0
+
+证据校验: PASS

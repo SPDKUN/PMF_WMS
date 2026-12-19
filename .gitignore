@@ -1,0 +1,48 @@
+# ===================== 敏感信息与本地环境（禁止提交） =====================
+# 环境变量（含数据库密码、AI Key、JWT/AES 密钥等）；模板见 .env.example
+.env
+**/.env
+!**/.env.example
+# 本地上传文件（头像、知识库文档等）
+project/upload/
+# 人脸生物特征数据与模型权重
+face-service/data/
+face-service/models/
+# 本地模型与外部依赖
+**/.*venv/
+.venv/
+**/node_modules/
+pmf_mini_program/miniprogram_npm/
+# 私有备份/与项目无关的个人资料
+_private/
+代码大学习/
+
+# ===================== 日志与构建产物 =====================
+logs/
+**/logs/
+**/__pycache__/
+*.pyc
+*.log
+.idea/
+.vscode/
+.pytest_cache/
+target/
+front/dist/
+backend/PMF/logs/
+
+# ===================== 4-3 生成物（可按脚本重新生成） =====================
+# RMI 客户端编译产物（javac -d deploy/rmi/out）
+deploy/rmi/out/
+# Neo4j 迁移导出数据（deploy/neo4j/export-mysql.sh 生成）
+deploy/neo4j/data/*.json
+
+# ===================== 含真实姓名/人脸的截图（已从仓库移除，请勿重新提交） =====================
+docs/screenshots/*.png
+docs/screenshots/*.jpg
+docs/screenshots/*.jpeg
+
+# 旧版 Windows Redis 发行包（容器化后不再需要，已从仓库移除）
+Redis-x64-5.0.9/
+
+# Redis 本机快照（数据在容器卷中，不入库）
+deploy/redis/*.rdb

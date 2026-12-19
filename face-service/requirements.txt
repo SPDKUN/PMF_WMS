@@ -1,0 +1,10 @@
+# face-service 运行依赖（Python 3.12）
+# 安装：.venv\Scripts\python.exe -m pip install -r requirements.txt
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+opencv-python==4.11.0.86
+numpy==2.2.1
+
+# 仅测试脚本使用（tests/test_face_service.py 用 requests 调真实接口）
+requests==2.32.3
